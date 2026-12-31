@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import api from '../api';
+import { useSettings } from '../context/SettingsContext';
+import { waLink } from '../format';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [status, setStatus] = useState('idle');
+  const { settings } = useSettings();
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -27,6 +30,12 @@ export default function Contact() {
         <span className="eyebrow">Contact</span>
         <h2>Get in Touch</h2>
         <p>Questions about a scent, bulk orders, or anything else — send us a note.</p>
+        {(settings.whatsapp || settings.phone) && (
+          <div className="hero-actions" style={{ marginTop: 18 }}>
+            {settings.whatsapp && <a className="btn btn-solid btn-small" href={waLink(settings.whatsapp)} target="_blank" rel="noreferrer">WhatsApp us</a>}
+            {settings.phone && <a className="btn btn-ghost btn-small" href={`tel:${settings.phone}`}>Call {settings.phone}</a>}
+          </div>
+        )}
       </div>
 
       {status === 'sent' && <div className="alert alert-success">Thanks — we'll get back to you shortly.</div>}
@@ -39,8 +48,8 @@ export default function Contact() {
             <input required value={form.name} onChange={(e) => update('name', e.target.value)} />
           </div>
           <div className="field">
-            <label>Phone</label>
-            <input value={form.phone} onChange={(e) => update('phone', e.target.value)} />
+            <label>Phone (so we can reply)</label>
+            <input required value={form.phone} onChange={(e) => update('phone', e.target.value)} />
           </div>
         </div>
         <div className="field">

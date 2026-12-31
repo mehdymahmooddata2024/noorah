@@ -489,10 +489,143 @@ table.admin-table th { color: var(--gold-dim); text-transform: uppercase; font-s
 .navy-frame { background: var(--navy); border-radius: 12px; overflow: hidden; isolation: isolate; }
 .navy-frame img { width: 100%; mix-blend-mode: screen; }
 
-/* Four new perfumes: 4, 2 or 1 per row, never 3 + 1 */
-#coming-soon .grid { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 1080px) { #coming-soon .grid { grid-template-columns: repeat(2, 1fr); } }
+/* New perfume sprays: 4, 2 or 1 per row, never 3 + 1 */
+#new-perfumes .grid { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1080px) { #new-perfumes .grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) {
-  #coming-soon .grid { grid-template-columns: 1fr; }
+  #new-perfumes .grid { grid-template-columns: 1fr; }
   .page { padding-left: 18px; padding-right: 18px; }
 }
+
+/* Shop: announcement bar and payment box */
+.notice-bar { background: var(--accent); color: var(--navy); text-align: center; font-size: 0.88rem; font-weight: 600; padding: 9px 16px; }
+.pay-to { background: var(--black-soft); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 0 0 8px; }
+.pay-to strong { color: var(--gold-bright); }
+
+/* Admin panel */
+.admin-main { min-width: 0; padding: 32px 36px 64px; }
+.admin-main small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.admin-sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.admin-sidebar .brand { font-size: 1.3rem; }
+.admin-sidebar .brand img { height: 34px; width: 34px; }
+.admin-sidebar nav a { display: flex; justify-content: space-between; align-items: center; }
+.nav-badge { background: var(--accent); color: var(--navy); border-radius: 999px; font-size: 0.72rem; font-weight: 700; padding: 1px 8px; }
+.admin-user { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.8rem; }
+.admin-user a { padding: 0; }
+.admin-user .btn-ghost { border-color: rgba(255, 255, 255, 0.35); }
+.admin-user .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff !important; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+.admin-head h2 { margin: 0; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-main .btn-ghost { color: var(--gold); }
+.admin-card { padding: 24px; margin-bottom: 22px; }
+.admin-main h4 { margin: 14px 0 8px; font-size: 1.1rem; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.card-head h3 { margin: 0; }
+.card-head > span { color: var(--text-muted); font-size: 0.85rem; }
+.admin-two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.alert-info { background: var(--black-soft); border: 1px solid var(--border); color: var(--cream); }
+.alert-info a { text-decoration: underline; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+.stat { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+.stat:hover { border-color: var(--gold); box-shadow: var(--shadow); }
+.stat-label { color: var(--text-muted); font-size: 0.85rem; }
+.stat strong { color: var(--gold-bright); font-size: 1.7rem; line-height: 1.2; }
+.stat-note { color: var(--text-muted); font-size: 0.8rem; }
+
+.chart-plot { position: relative; height: 190px; margin: 14px 0 6px 62px; }
+.chart-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
+.chart-line span { position: absolute; right: calc(100% + 10px); top: -9px; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+.chart-bars { position: absolute; inset: 0; display: flex; }
+.chart-col { flex: 1; height: 100%; padding: 0 1px; border: 0; background: none; display: flex; align-items: flex-end; justify-content: center; }
+.chart-col:hover, .chart-col:focus-visible { background: rgba(31, 63, 117, 0.06); outline: none; }
+.chart-bar { width: 100%; max-width: 24px; background: #3565b3; border-radius: 4px 4px 0 0; }
+.chart-tip { position: absolute; top: -6px; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; pointer-events: none; }
+.chart-tip strong { display: block; color: var(--gold-bright); font-size: 0.95rem; }
+.chart-days { display: flex; margin-left: 62px; }
+.chart-days span { flex: 1; width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 0.75rem; color: var(--text-muted); }
+
+.list-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); color: var(--cream); }
+a.list-row:hover strong { text-decoration: underline; }
+.list-end { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+.admin-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.admin-tools input, .admin-tools select { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; font: inherit; font-size: 0.92rem; color: var(--cream); }
+.admin-tools input { flex: 1; min-width: 200px; max-width: 420px; }
+.admin-tabs { justify-content: flex-start; margin-bottom: 20px; }
+.admin-tabs button { text-transform: capitalize; }
+.table-wrap { overflow-x: auto; }
+table.admin-table th, table.admin-table td { padding: 13px 16px; vertical-align: top; }
+table.admin-table tr:last-child td { border-bottom: 0; }
+.order-detail { background: var(--black-soft); }
+.order-detail .btn { text-transform: capitalize; }
+.order-detail a.btn, .order-detail .field + .admin-actions .btn { text-transform: none; }
+
+.message { padding: 20px 24px; margin-bottom: 16px; }
+.message.unread { border-color: var(--gold); }
+.message-text { color: var(--cream); white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-contact { font-size: 0.88rem; }
+.new-tag { margin-left: 10px; background: var(--gold); color: #fff; border-radius: 999px; padding: 2px 10px; font: 600 0.72rem 'Inter', sans-serif; vertical-align: middle; }
+
+.product-row { display: grid; grid-template-columns: 72px minmax(200px, 1fr) minmax(0, 1.3fr); gap: 18px; align-items: center; padding: 16px 20px; margin-bottom: 12px; }
+.product-row img { width: 72px; height: 88px; object-fit: cover; border-radius: 8px; }
+.product-row h3 { margin: 0 0 2px; font-size: 1.25rem; }
+.product-row .admin-actions { justify-content: flex-end; }
+.product-row.is-hidden img { opacity: 0.45; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.photo-btn { position: relative; }
+.photo-btn input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.photo-btn:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.size-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; margin-bottom: 18px; }
+.size-prices .field { margin-bottom: 6px; }
+.size-prices small { grid-column: 1 / -1; }
+
+@media (max-width: 1000px) {
+  .admin-two { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .product-row { grid-template-columns: 72px 1fr; }
+  .product-row .admin-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .admin-shell { display: block; }
+  .admin-sidebar { position: static; height: auto; padding: 14px 16px; }
+  .admin-sidebar nav { flex-direction: row; overflow-x: auto; margin: 12px 0; }
+  .admin-sidebar nav a { white-space: nowrap; gap: 8px; }
+  .admin-user { margin-top: 0; flex-direction: row; align-items: center; justify-content: space-between; }
+  .admin-main { padding: 22px 16px 56px; }
+}
+@media (max-width: 760px) {
+  /* Orders become cards, so the Open button is always in view */
+  .orders-table, .orders-table tbody { display: block; }
+  .orders-table thead { display: none; }
+  .orders-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  table.orders-table td { padding: 0; border: 0; }
+  .orders-table td:nth-child(1), .orders-table td:nth-child(2) { flex: 1 0 100%; }
+  .orders-table td:nth-child(6) { margin-left: auto; }
+  .orders-table tr:has(.order-detail) { background: var(--black-soft); }
+  .orders-table .order-detail { min-width: 0; }
+}
+
+/* Bottle pictures on the new perfumes */
+.soon-card { overflow: hidden; }
+.soon-card img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: cover; transition: transform 0.5s ease; }
+.soon-card:hover img { transform: scale(1.04); }
+.soon-body { padding: 22px 22px 26px; position: relative; background: var(--panel); }
+.soon-body h3 { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .soon-card img { transition: none; } .soon-card:hover img { transform: none; } }
+.soon-card { display: flex; flex-direction: column; }
+.soon-photo { display: block; overflow: hidden; }
+.soon-body { flex: 1; display: flex; flex-direction: column; }
+.soon-body h3 { margin-top: 0; }
+.soon-body h3 a { color: inherit; }
+.soon-buy { margin-top: auto; padding-top: 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: 0.85rem; }
+.soon-buy strong { color: var(--gold-bright); font-size: 1.15rem; white-space: nowrap; }
+.soon-buy small { color: var(--text-muted); font-weight: 500; }
+.soon-buy a { color: var(--gold); text-decoration: underline; }
+.soon-buy > a { text-align: right; }
+/* Uploaded and rendered photos fill the frame; the default bottle photo keeps its own */
+.product-card .art:has(.own-photo) { padding: 0; }
+.own-photo.bottle-photo { width: 100%; height: 260px; object-fit: cover; border-radius: 0; }
+.product-detail .art-panel:has(.own-photo) { padding: 0; overflow: hidden; }
+.own-photo.bottle-photo-lg { width: 100%; height: auto; max-height: 640px; object-fit: cover; border-radius: 0; }

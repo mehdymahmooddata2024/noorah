@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-
-const DELIVERY_FEE = 70;
-const FREE_DELIVERY_THRESHOLD = 2000;
+import { useSettings } from '../context/SettingsContext';
+import { deliveryFee as feeFor } from '../format';
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, subtotal } = useCart();
-  const deliveryFee = items.length === 0 ? 0 : subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+  const { settings } = useSettings();
+  const deliveryFee = items.length === 0 ? 0 : feeFor(subtotal, settings);
   const total = subtotal + deliveryFee;
 
   if (items.length === 0) {

@@ -54,7 +54,7 @@ export default function ProductDetail() {
     <div className="page container">
       <div className="product-detail">
         <div className="art-panel">
-          <img src="/images/bottle.jpg" alt={`Noorah ${product.name} bottle`} className="bottle-photo-lg" />
+          <img src={product.image_url || '/images/bottle.jpg'} alt={`Noorah ${product.name} bottle`} className={`bottle-photo-lg ${product.image_url ? 'own-photo' : ''}`} />
         </div>
         <div>
           <span className="eyebrow">{product.category_name}</span>

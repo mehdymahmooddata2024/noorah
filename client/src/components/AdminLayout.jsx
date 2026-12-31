@@ -1,9 +1,37 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import api from '../api';
 
-export default function AdminLayout({ children }) {
+const LINKS = [
+  { to: '/admin', label: 'Dashboard', end: true },
+  { to: '/admin/orders', label: 'Orders', badge: 'pending' },
+  { to: '/admin/products', label: 'Products' },
+  { to: '/admin/customers', label: 'Customers' },
+  { to: '/admin/messages', label: 'Messages', badge: 'messages' },
+  { to: '/admin/settings', label: 'Settings' }
+];
+
+export default function AdminLayout({ title, actions, children }) {
   const { logout, username } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [badges, setBadges] = useState({});
+
+  useEffect(() => {
+    function load() {
+      api.get('/admin/stats')
+        .then((res) => setBadges({ pending: res.data.counts.pending, messages: res.data.unread_messages }))
+        .catch(() => {});
+    }
+    load();
+    const timer = setInterval(load, 60000);
+    window.addEventListener('admin-changed', load);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('admin-changed', load);
+    };
+  }, [pathname]);
 
   function handleLogout() {
     logout();
@@ -13,23 +41,31 @@ export default function AdminLayout({ children }) {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <div className="brand" style={{ fontSize: '1.2rem' }}>
-          <img src="/images/logo.png" alt="Noorah" style={{ height: 32, width: 32 }} />
+        <div className="brand">
+          <img src="/images/logo.png" alt="" />
           Noorah
         </div>
         <nav>
-          <NavLink to="/admin" end className={({ isActive }) => (isActive ? 'active' : '')}>Dashboard</NavLink>
-          <NavLink to="/admin/orders" className={({ isActive }) => (isActive ? 'active' : '')}>Orders</NavLink>
-          <NavLink to="/admin/products" className={({ isActive }) => (isActive ? 'active' : '')}>Products</NavLink>
+          {LINKS.map((l) => (
+            <NavLink key={l.to} to={l.to} end={l.end}>
+              {l.label}
+              {badges[l.badge] > 0 && <span className="nav-badge">{badges[l.badge]}</span>}
+            </NavLink>
+          ))}
         </nav>
-        <div style={{ marginTop: 40, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-          Signed in as {username}
-          <button className="btn btn-ghost btn-small" style={{ width: '100%', marginTop: 10 }} onClick={handleLogout}>
-            Log Out
-          </button>
+        <div className="admin-user">
+          <a href="/" target="_blank" rel="noreferrer">View shop ↗</a>
+          <span>Signed in as {username}</span>
+          <button className="btn btn-ghost btn-small" onClick={handleLogout}>Log Out</button>
         </div>
       </aside>
-      <main className="admin-main">{children}</main>
+      <main className="admin-main">
+        <div className="admin-head">
+          <h2>{title}</h2>
+          {actions && <div className="admin-actions">{actions}</div>}
+        </div>
+        {children}
+      </main>
     </div>
   );
 }

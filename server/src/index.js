@@ -8,6 +8,9 @@ const productsRouter = require('./routes/products');
 const ordersRouter = require('./routes/orders');
 const authRouter = require('./routes/auth');
 const contactRouter = require('./routes/contact');
+const settingsRouter = require('./routes/settings');
+const adminRouter = require('./routes/admin');
+const migrate = require('./migrate');
 
 const app = express();
 
@@ -21,8 +24,16 @@ app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/contact', contactRouter);
+app.use('/api/settings', settingsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
+
+// Product photos uploaded in the admin panel (kept outside public/, so deploys never touch them)
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), {
+  maxAge: '30d',
+  setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff')
+}), (req, res) => res.status(404).end());
 
 // Storefront: built React files, with index.html for client-side routes
 const publicDir = path.join(__dirname, '..', 'public');
@@ -36,6 +47,8 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`Noorah API running on http://localhost:${PORT}`);
-});
+migrate()
+  .catch((err) => console.error('Database update failed:', err.message))
+  .then(() => app.listen(PORT, () => {
+    console.log(`Noorah API running on http://localhost:${PORT}`);
+  }));

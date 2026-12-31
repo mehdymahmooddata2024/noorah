@@ -6,7 +6,7 @@ export default function ProductCard({ product }) {
   return (
     <Link to={`/shop/${product.slug}`} className="card product-card">
       <div className="art">
-        <img src="/images/bottle.jpg" alt={`Noorah ${product.name} bottle`} className="bottle-photo" />
+        <img src={product.image_url || '/images/bottle.jpg'} alt={`Noorah ${product.name} bottle`} className={`bottle-photo ${product.image_url ? 'own-photo' : ''}`} />
       </div>
       <div className="body">
         <span className="cat">{product.category_name}</span>

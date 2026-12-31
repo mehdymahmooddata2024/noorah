@@ -15,3 +15,6 @@ deploy/
 *recipe*
 *Recipe*
 private-*
+
+# Photos uploaded in the admin panel
+server/uploads/

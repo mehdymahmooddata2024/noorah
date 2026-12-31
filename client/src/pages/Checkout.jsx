@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
-
-const DELIVERY_FEE = 70;
-const FREE_DELIVERY_THRESHOLD = 2000;
+import { useSettings } from '../context/SettingsContext';
+import { deliveryFee as feeFor } from '../format';
 
 const PAYMENT_METHODS = [
   { id: 'cod', title: 'Cash on Delivery', desc: 'Pay when your order arrives.' },
@@ -22,7 +21,8 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+  const { settings } = useSettings();
+  const deliveryFee = feeFor(subtotal, settings);
   const total = subtotal + deliveryFee;
 
   if (items.length === 0) {
@@ -97,7 +97,7 @@ export default function Checkout() {
 
           <h3 style={{ marginTop: 10 }}>Payment Method</h3>
           <div className="payment-options">
-            {PAYMENT_METHODS.map((pm) => (
+            {PAYMENT_METHODS.filter((pm) => pm.id === 'cod' || settings[pm.id]).map((pm) => (
               <div
                 key={pm.id}
                 className={`payment-option ${form.payment_method === pm.id ? 'selected' : ''}`}
@@ -111,8 +111,12 @@ export default function Checkout() {
 
           {form.payment_method !== 'cod' && (
             <div className="field">
+              <p className="pay-to">
+                Send <strong>৳{total}</strong> to our {form.payment_method === 'bkash' ? 'bKash' : 'Nagad'} number <strong>{settings[form.payment_method]}</strong>, then enter the transaction ID.
+              </p>
               <label>Transaction ID</label>
               <input
+                required
                 value={form.payment_reference}
                 onChange={(e) => update('payment_reference', e.target.value)}
                 placeholder="e.g. 8N7X2K1Q"

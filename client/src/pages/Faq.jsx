@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSettings } from '../context/SettingsContext';
 
 const FAQ_GROUPS = [
   {
@@ -14,7 +15,7 @@ const FAQ_GROUPS = [
       },
       {
         q: 'What does delivery cost?',
-        a: 'A flat ৳70 delivery fee applies, and it\'s free on orders of ৳2000 or more.'
+        a: 'A flat ৳{fee} delivery fee applies, and it\'s free on orders of ৳{free} or more.'
       },
       {
         q: 'How long does delivery take?',
@@ -27,7 +28,7 @@ const FAQ_GROUPS = [
     items: [
       {
         q: 'Is this perfume oil, or an alcohol-based spray?',
-        a: 'Every perfume on sale today is oil-based fragrance concentrate — no alcohol. They behave differently from a spray: the oil warms into the scent over a minute or two rather than hitting all at once. Our four upcoming perfumes are planned as both an oil and an alcohol-based Eau de Parfum spray, clearly labelled.'
+        a: 'We sell both. Everything under Perfume Sprays is an Eau de Parfum spray and contains alcohol. All our other perfumes are oil-based with no alcohol, and the scent opens over a minute or two as the oil warms on your skin.'
       },
       {
         q: 'Why are some scents priced higher than others?',
@@ -76,6 +77,8 @@ function FaqItem({ q, a }) {
 }
 
 export default function Faq() {
+  const { settings } = useSettings();
+  const fill = (text) => text.replace('{fee}', settings.delivery_fee).replace('{free}', settings.free_delivery_over);
   return (
     <div className="page container" style={{ maxWidth: 760 }}>
       <div className="section-head">
@@ -88,7 +91,7 @@ export default function Faq() {
         <div className="faq-group" key={group.title}>
           <h3>{group.title}</h3>
           {group.items.map((item) => (
-            <FaqItem key={item.q} q={item.q} a={item.a} />
+            <FaqItem key={item.q} q={item.q} a={fill(item.a)} />
           ))}
         </div>
       ))}

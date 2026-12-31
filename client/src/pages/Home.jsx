@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import ProductCard from '../components/ProductCard';
-import ComingSoon from '../components/ComingSoon';
+import NewPerfumes from '../components/NewPerfumes';
 
 export default function Home() {
   const [featured, setFeatured] = useState([]);
@@ -20,7 +20,7 @@ export default function Home() {
         <div className="hero-overlay">
           <span className="eyebrow">Noorah</span>
           <h1>Perfume of Light</h1>
-          <p className="tagline">Oud &amp; perfume oils, bottled by the millilitre.</p>
+          <p className="tagline">Oud, perfume oils and Eau de Parfum sprays.</p>
           <p className="lede">
             A collection of signature ouds, Arabian classics and bold modern blends — hand-selected
             and sold fresh, from 3ml travel vials to full collector bottles.
@@ -40,7 +40,7 @@ export default function Home() {
       </section>
 
       <div className="page container" style={{ paddingBottom: 0 }}>
-        <ComingSoon />
+        <NewPerfumes />
       </div>
 
       <section className="page container">
@@ -70,12 +70,12 @@ export default function Home() {
           <div className="step-card">
             <span className="step-num">01</span>
             <h3>Dab, don't spray</h3>
-            <p>Touch a drop to your pulse points — wrists, neck, behind the ears. A little goes a long way; our perfume is concentrated oil, not diluted spray.</p>
+            <p>Touch a drop to your pulse points — wrists, neck, behind the ears. A little goes a long way; our perfume oil is concentrated.</p>
           </div>
           <div className="step-card">
             <span className="step-num">02</span>
             <h3>Let it bloom</h3>
-            <p>Give it a minute or two on skin before judging the scent. Oil-based perfume opens up slowly as it warms, unlike alcohol sprays that hit all at once.</p>
+            <p>Give it a minute or two on skin before judging the scent. Oil-based perfume opens up slowly as it warms.</p>
           </div>
           <div className="step-card">
             <span className="step-num">03</span>
@@ -103,7 +103,7 @@ export default function Home() {
         <div className="section-head">
           <span className="eyebrow">Authenticity</span>
           <h2>How You Know It's Real</h2>
-          <p>Bangladesh's perfume market has a lot of cut compound passed off as oud. Three checks you can run yourself.</p>
+          <p>Bangladesh's perfume market has a lot of cut compound passed off as oud. Three checks you can run on any oud or perfume oil.</p>
         </div>
         <div className="compare-grid">
           <div className="compare-card">
@@ -111,11 +111,11 @@ export default function Home() {
             <h3>How it sits on skin</h3>
             <div className="compare-row real">
               <strong>Real</strong>
-              <p>Oil-based, warms slowly on skin and lasts for hours.</p>
+              <p>A real perfume oil warms slowly on skin and lasts for hours.</p>
             </div>
             <div className="compare-row fake">
               <strong>Fake</strong>
-              <p>Alcohol-heavy — a sharp burst up front that fades within an hour.</p>
+              <p>Sold as pure oil but smells sharply of alcohol, and is gone within an hour.</p>
             </div>
           </div>
           <div className="compare-card">

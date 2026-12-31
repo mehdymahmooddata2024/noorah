@@ -3,11 +3,9 @@ const pool = require('../db');
 const { requireAdmin } = require('../middleware/auth');
 const { generateOrderNumber } = require('../utils/orderNumber');
 const asyncHandler = require('../utils/asyncHandler');
+const { getSettings } = require('../settings');
 
 const router = express.Router();
-
-const DELIVERY_FEE = 70;
-const FREE_DELIVERY_THRESHOLD = 2000;
 
 // Public: place an order
 router.post('/', asyncHandler(async (req, res) => {
@@ -18,6 +16,15 @@ router.post('/', asyncHandler(async (req, res) => {
   }
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ error: 'Your cart is empty.' });
+  }
+
+  const settings = await getSettings();
+  const method = payment_method || 'cod';
+  if (method !== 'cod' && !(['bkash', 'nagad'].includes(method) && settings[method])) {
+    return res.status(400).json({ error: 'That payment method is not available right now.' });
+  }
+  if (method !== 'cod' && !String(payment_reference || '').trim()) {
+    return res.status(400).json({ error: 'Please add the transaction ID of your payment.' });
   }
 
   const conn = await pool.getConnection();
@@ -51,10 +58,9 @@ router.post('/', asyncHandler(async (req, res) => {
       });
     }
 
-    const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+    const deliveryFee = subtotal >= settings.free_delivery_over ? 0 : settings.delivery_fee;
     const total = subtotal + deliveryFee;
     const orderNumber = generateOrderNumber();
-    const method = ['cod', 'bkash', 'nagad'].includes(payment_method) ? payment_method : 'cod';
 
     const [orderResult] = await conn.query(
       `INSERT INTO orders
@@ -89,6 +95,7 @@ router.get('/:orderNumber', asyncHandler(async (req, res) => {
   if (!order) return res.status(404).json({ error: 'Order not found.' });
 
   const [items] = await pool.query('SELECT * FROM order_items WHERE order_id = ?', [order.id]);
+  delete order.admin_note; // private to the admin panel
   res.json({ ...order, items });
 }));
 
@@ -123,6 +130,12 @@ router.put('/admin/:id/status', requireAdmin, asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'Invalid status.' });
   }
   await pool.query('UPDATE orders SET status = ? WHERE id = ?', [status, req.params.id]);
+  res.json({ ok: true });
+}));
+
+// Admin: private note on an order
+router.put('/admin/:id/note', requireAdmin, asyncHandler(async (req, res) => {
+  await pool.query('UPDATE orders SET admin_note = ? WHERE id = ?', [String(req.body.note || '').slice(0, 2000) || null, req.params.id]);
   res.json({ ok: true });
 }));
 

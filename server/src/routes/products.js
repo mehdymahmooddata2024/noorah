@@ -1,9 +1,34 @@
 const express = require('express');
+const { spraySizes } = require('../sprays');
+const fs = require('fs/promises');
+const path = require('path');
 const pool = require('../db');
 const { requireAdmin } = require('../middleware/auth');
 const asyncHandler = require('../utils/asyncHandler');
 
 const router = express.Router();
+
+const UPLOADS = path.join(__dirname, '..', '..', 'uploads');
+
+const defaultPrice = (perMl, ml) => Math.round(perMl * ml * (ml === 12 ? 0.92 : 1));
+
+// Checks sizes sent by the admin form: [{ id, price }]
+function badSizes(sizes) {
+  return !Array.isArray(sizes) || sizes.some((s) => !(Number(s.price) > 0) || Number(s.price) > 1000000);
+}
+
+// The file's own first bytes decide its type, not what the browser claims.
+function imageType(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.toString('latin1', 1, 4) === 'PNG') return 'png';
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  return null;
+}
+
+async function removeImage(url) {
+  if (url) await fs.unlink(path.join(UPLOADS, path.basename(url))).catch(() => {});
+}
 
 function slugify(name) {
   return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -45,9 +70,10 @@ router.get('/', asyncHandler(async (req, res) => {
 // Admin: list all products including inactive ones
 router.get('/admin/all', requireAdmin, asyncHandler(async (req, res) => {
   const [products] = await pool.query(
-    `SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id ORDER BY p.id DESC`
+    `SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id ORDER BY c.sort_order ASC, p.name ASC`
   );
-  res.json(products);
+  const [sizes] = await pool.query('SELECT * FROM product_sizes ORDER BY ml ASC');
+  res.json(products.map((p) => ({ ...p, sizes: sizes.filter((s) => s.product_id === p.id) })));
 }));
 
 // Public: single product by slug, with sizes
@@ -79,6 +105,9 @@ router.post('/', requireAdmin, asyncHandler(async (req, res) => {
   }
 
   const slug = slugify(name);
+  if (!slug) return res.status(400).json({ error: 'Please write the name in English letters.' });
+  const [same] = await pool.query('SELECT id FROM products WHERE slug = ?', [slug]);
+  if (same.length > 0) return res.status(400).json({ error: 'A product with this name already exists.' });
   const [result] = await pool.query(
     `INSERT INTO products (category_id, slug, name, tagline, description, notes, price_per_ml, is_featured, is_active)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
@@ -86,9 +115,10 @@ router.post('/', requireAdmin, asyncHandler(async (req, res) => {
   );
 
   const productId = result.insertId;
+  const [[category]] = await pool.query('SELECT slug FROM categories WHERE id = ?', [category_id]);
   const sizeList = Array.isArray(sizes) && sizes.length > 0
     ? sizes
-    : [
+    : category.slug === 'perfume-sprays' ? spraySizes(price_per_ml) : [
         { ml: 3, label: '3ml · Traveler', price: Math.round(price_per_ml * 3) },
         { ml: 6, label: '6ml · Signature', price: Math.round(price_per_ml * 6), is_default: true },
         { ml: 12, label: '12ml · Collector', price: Math.round(price_per_ml * 12 * 0.92) }
@@ -106,7 +136,8 @@ router.post('/', requireAdmin, asyncHandler(async (req, res) => {
 
 // Admin: update product
 router.put('/:id', requireAdmin, asyncHandler(async (req, res) => {
-  const { name, tagline, description, notes, price_per_ml, category_id, is_featured, is_active } = req.body;
+  const { name, tagline, description, notes, price_per_ml, category_id, is_featured, is_active, sizes } = req.body;
+  if (sizes !== undefined && badSizes(sizes)) return res.status(400).json({ error: 'Every size needs a price above 0.' });
 
   const [existingRows] = await pool.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
   if (existingRows.length === 0) return res.status(404).json({ error: 'Product not found.' });
@@ -135,12 +166,48 @@ router.put('/:id', requireAdmin, asyncHandler(async (req, res) => {
     ]
   );
 
+  // Customers pay the size prices, so they must follow a price change.
+  if (sizes) {
+    for (const s of sizes) {
+      await pool.query('UPDATE product_sizes SET price = ? WHERE id = ? AND product_id = ?', [Number(s.price), s.id, req.params.id]);
+    }
+  } else if (price_per_ml && Number(price_per_ml) !== Number(existingRows[0].price_per_ml)) {
+    const [current] = await pool.query('SELECT id, ml FROM product_sizes WHERE product_id = ?', [req.params.id]);
+    for (const s of current) {
+      await pool.query('UPDATE product_sizes SET price = ? WHERE id = ?', [defaultPrice(Number(price_per_ml), s.ml), s.id]);
+    }
+  }
+
+  res.json({ ok: true });
+}));
+
+// Admin: upload a product photo (the request body is the image itself)
+router.post('/:id/image', requireAdmin, express.raw({ type: 'image/*', limit: '4mb' }), asyncHandler(async (req, res) => {
+  const type = Buffer.isBuffer(req.body) ? imageType(req.body) : null;
+  if (!type) return res.status(400).json({ error: 'Please choose a JPG, PNG or WebP photo.' });
+  const [rows] = await pool.query('SELECT id, image_url FROM products WHERE id = ?', [req.params.id]);
+  if (rows.length === 0) return res.status(404).json({ error: 'Product not found.' });
+
+  const file = `product-${rows[0].id}-${Date.now()}.${type}`;
+  await fs.mkdir(UPLOADS, { recursive: true });
+  await fs.writeFile(path.join(UPLOADS, file), req.body);
+  await pool.query('UPDATE products SET image_url = ? WHERE id = ?', [`/uploads/${file}`, rows[0].id]);
+  await removeImage(rows[0].image_url);
+  res.json({ image_url: `/uploads/${file}` });
+}));
+
+router.delete('/:id/image', requireAdmin, asyncHandler(async (req, res) => {
+  const [rows] = await pool.query('SELECT image_url FROM products WHERE id = ?', [req.params.id]);
+  await pool.query('UPDATE products SET image_url = NULL WHERE id = ?', [req.params.id]);
+  await removeImage(rows[0]?.image_url);
   res.json({ ok: true });
 }));
 
 // Admin: delete product
 router.delete('/:id', requireAdmin, asyncHandler(async (req, res) => {
+  const [rows] = await pool.query('SELECT image_url FROM products WHERE id = ?', [req.params.id]);
   await pool.query('DELETE FROM products WHERE id = ?', [req.params.id]);
+  await removeImage(rows[0]?.image_url);
   res.json({ ok: true });
 }));
 

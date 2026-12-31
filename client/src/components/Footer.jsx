@@ -1,4 +1,8 @@
+import { useSettings } from '../context/SettingsContext';
+import { waLink } from '../format';
+
 export default function Footer() {
+  const { settings } = useSettings();
   return (
     <footer className="footer">
       <div className="container">
@@ -22,7 +26,9 @@ export default function Footer() {
           <div>
             <h4>Get in touch</h4>
             <ul>
-              <li>WhatsApp / Inbox to order</li>
+              {settings.whatsapp && <li><a href={waLink(settings.whatsapp)} target="_blank" rel="noreferrer">WhatsApp: {settings.whatsapp}</a></li>}
+              {settings.phone && <li><a href={`tel:${settings.phone}`}>Call: {settings.phone}</a></li>}
+              {settings.facebook && <li><a href={settings.facebook} target="_blank" rel="noreferrer">Facebook</a></li>}
               <li>Cash on delivery available</li>
               <li><a href="/faq">FAQ</a></li>
               <li><a href="/contact">Contact us</a></li>

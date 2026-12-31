@@ -22,4 +22,14 @@ router.get('/', requireAdmin, asyncHandler(async (req, res) => {
   res.json(rows);
 }));
 
+router.put('/:id/read', requireAdmin, asyncHandler(async (req, res) => {
+  await pool.query('UPDATE contact_messages SET is_read = ? WHERE id = ?', [req.body.is_read ? 1 : 0, req.params.id]);
+  res.json({ ok: true });
+}));
+
+router.delete('/:id', requireAdmin, asyncHandler(async (req, res) => {
+  await pool.query('DELETE FROM contact_messages WHERE id = ?', [req.params.id]);
+  res.json({ ok: true });
+}));
+
 module.exports = router;

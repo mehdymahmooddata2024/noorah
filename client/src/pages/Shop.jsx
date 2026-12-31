@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api';
 import ProductCard from '../components/ProductCard';
-import ComingSoon from '../components/ComingSoon';
 
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -34,7 +33,7 @@ export default function Shop() {
       <div className="section-head">
         <span className="eyebrow">Shop</span>
         <h2>The Noorah Collection</h2>
-        <p>Priced per millilitre. Choose your size on the product page — 3ml, 6ml or 12ml.</p>
+        <p>Priced per millilitre. Oils come in 3ml, 6ml and 12ml, sprays in 30ml, 50ml and 100ml.</p>
       </div>
 
       <div className="category-tabs">
@@ -61,12 +60,6 @@ export default function Shop() {
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
-        </div>
-      )}
-
-      {!loading && activeCategory === 'all' && (
-        <div style={{ marginTop: 80 }}>
-          <ComingSoon />
         </div>
       )}
     </div>
