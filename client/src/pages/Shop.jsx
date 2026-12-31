@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api';
 import ProductCard from '../components/ProductCard';
+import ComingSoon from '../components/ComingSoon';
 
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -60,6 +61,12 @@ export default function Shop() {
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+      )}
+
+      {!loading && activeCategory === 'all' && (
+        <div style={{ marginTop: 80 }}>
+          <ComingSoon />
         </div>
       )}
     </div>
