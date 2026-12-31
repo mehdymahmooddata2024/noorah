@@ -1,0 +1,52 @@
+name: Deploy to noorahbd.com
+
+# Manual for now (Actions tab > Run workflow). To deploy on every push, add:
+#   push:
+#     branches: [main]
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build storefront
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check server
+        working-directory: server
+        run: |
+          npm ci --omit=dev
+          find src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Collect files to upload
+        run: |
+          mkdir -p deploy/tmp
+          cp -r server/src server/sql server/package.json server/package-lock.json deploy/
+          cp -r client/dist deploy/public
+          echo "$GITHUB_SHA" > deploy/tmp/restart.txt
+
+      - name: Upload changed files
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./deploy/
+          server-dir: ./
