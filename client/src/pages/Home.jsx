@@ -18,8 +18,8 @@ export default function Home() {
         <video className="hero-media" src="/video/hero.mp4" autoPlay muted loop playsInline poster="/images/cover.png" />
         <div className="hero-overlay">
           <span className="eyebrow">Noorah</span>
-          <h1>Attar of Light</h1>
-          <p className="tagline">Oud &amp; attar oils, bottled by the millilitre.</p>
+          <h1>Perfume of Light</h1>
+          <p className="tagline">Oud &amp; perfume oils, bottled by the millilitre.</p>
           <p className="lede">
             A collection of signature ouds, Arabian classics and bold modern blends — hand-selected
             and sold fresh, from 3ml travel vials to full collector bottles.
@@ -58,24 +58,24 @@ export default function Home() {
       <section className="page container" style={{ paddingTop: 0 }}>
         <div className="section-head">
           <span className="eyebrow">The Ritual</span>
-          <h2>How to Wear Attar</h2>
-          <p>One bottle, three steps. Oil-based attar behaves differently from a spray — here's how to get it right.</p>
+          <h2>How to Wear Perfume Oil</h2>
+          <p>One bottle, three steps. Oil-based perfume behaves differently from a spray — here's how to get it right.</p>
         </div>
         <div className="steps-grid">
           <div className="step-card">
             <span className="step-num">01</span>
             <h3>Dab, don't spray</h3>
-            <p>Touch a drop to your pulse points — wrists, neck, behind the ears. A little goes a long way; attar is concentrated oil, not diluted spray.</p>
+            <p>Touch a drop to your pulse points — wrists, neck, behind the ears. A little goes a long way; our perfume is concentrated oil, not diluted spray.</p>
           </div>
           <div className="step-card">
             <span className="step-num">02</span>
             <h3>Let it bloom</h3>
-            <p>Give it a minute or two on skin before judging the scent. Oil-based attar opens up slowly as it warms, unlike alcohol sprays that hit all at once.</p>
+            <p>Give it a minute or two on skin before judging the scent. Oil-based perfume opens up slowly as it warms, unlike alcohol sprays that hit all at once.</p>
           </div>
           <div className="step-card">
             <span className="step-num">03</span>
             <h3>Reapply light</h3>
-            <p>Because it's oil, attar lingers for hours. Touch up lightly later in the day rather than reapplying heavily.</p>
+            <p>Because it's oil, the perfume lingers for hours. Touch up lightly later in the day rather than reapplying heavily.</p>
           </div>
         </div>
       </section>
@@ -98,7 +98,7 @@ export default function Home() {
         <div className="section-head">
           <span className="eyebrow">Authenticity</span>
           <h2>How You Know It's Real</h2>
-          <p>Bangladesh's attar market has a lot of cut compound passed off as oud. Three checks you can run yourself.</p>
+          <p>Bangladesh's perfume market has a lot of cut compound passed off as oud. Three checks you can run yourself.</p>
         </div>
         <div className="compare-grid">
           <div className="compare-card">
