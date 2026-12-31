@@ -1,5 +1,6 @@
 const express = require('express');
 const { spraySizes } = require('../sprays');
+const { publicSizes } = require('../stock');
 const fs = require('fs/promises');
 const path = require('path');
 const pool = require('../db');
@@ -59,9 +60,10 @@ router.get('/', asyncHandler(async (req, res) => {
     [ids]
   );
 
+  const shown = await publicSizes(sizes);
   const withSizes = products.map((p) => ({
     ...p,
-    sizes: sizes.filter((s) => s.product_id === p.id)
+    sizes: shown.filter((s) => s.product_id === p.id)
   }));
 
   res.json(withSizes);
@@ -93,7 +95,7 @@ router.get('/:slug', asyncHandler(async (req, res) => {
     [product.id]
   );
 
-  res.json({ ...product, sizes });
+  res.json({ ...product, sizes: await publicSizes(sizes) });
 }));
 
 // Admin: create product

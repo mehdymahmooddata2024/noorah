@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/orders', label: 'Orders', badge: 'pending' },
   { to: '/admin/products', label: 'Products' },
+  { to: '/admin/inventory', label: 'Inventory', badge: 'stock' },
   { to: '/admin/customers', label: 'Customers' },
   { to: '/admin/messages', label: 'Messages', badge: 'messages' },
   { to: '/admin/settings', label: 'Settings' }
@@ -21,7 +22,7 @@ export default function AdminLayout({ title, actions, children }) {
   useEffect(() => {
     function load() {
       api.get('/admin/stats')
-        .then((res) => setBadges({ pending: res.data.counts.pending, messages: res.data.unread_messages }))
+        .then((res) => setBadges({ pending: res.data.counts.pending, messages: res.data.unread_messages, stock: res.data.stock.low + res.data.stock.sold_out }))
         .catch(() => {});
     }
     load();

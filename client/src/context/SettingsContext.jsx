@@ -3,7 +3,7 @@ import api from '../api';
 
 const DEFAULTS = {
   whatsapp: '', phone: '', bkash: '', nagad: '', facebook: '',
-  delivery_fee: 70, free_delivery_over: 2000, notice: ''
+  delivery_fee: 70, free_delivery_over: 2000, low_stock_at: 5, notice: ''
 };
 
 const SettingsContext = createContext({ settings: DEFAULTS, setSettings: () => {} });

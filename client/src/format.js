@@ -14,3 +14,9 @@ export function waLink(phone, text = '') {
 export function deliveryFee(subtotal, settings) {
   return subtotal >= settings.free_delivery_over ? 0 : settings.delivery_fee;
 }
+
+// The size to show first: the usual one, or the first that is still in stock
+export function bestSize(sizes = []) {
+  const usual = sizes.find((s) => s.is_default) || sizes[0];
+  return usual?.sold_out ? sizes.find((s) => !s.sold_out) || usual : usual;
+}

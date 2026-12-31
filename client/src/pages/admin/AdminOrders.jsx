@@ -54,10 +54,11 @@ export default function AdminOrders() {
     try {
       await api.put(`/orders/admin/${detail.id}/status`, { status });
       setDetail({ ...detail, status });
+      setMessage(null);
       load();
       window.dispatchEvent(new Event('admin-changed'));
-    } catch {
-      setMessage({ bad: true, text: 'Could not change the status. Please try again.' });
+    } catch (err) {
+      setMessage({ bad: true, text: err.response?.data?.error || 'Could not change the status. Please try again.' });
     }
   }
 

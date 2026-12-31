@@ -10,6 +10,7 @@ const authRouter = require('./routes/auth');
 const contactRouter = require('./routes/contact');
 const settingsRouter = require('./routes/settings');
 const adminRouter = require('./routes/admin');
+const inventoryRouter = require('./routes/inventory');
 const migrate = require('./migrate');
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api/orders', ordersRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/contact', contactRouter);
 app.use('/api/settings', settingsRouter);
+app.use('/api/admin/inventory', inventoryRouter);
 app.use('/api/admin', adminRouter);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));

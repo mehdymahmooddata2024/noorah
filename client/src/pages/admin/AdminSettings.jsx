@@ -90,6 +90,14 @@ export default function AdminSettings() {
             </div>
           </section>
           <section className="card admin-card">
+            <h3>Stock</h3>
+            <div className="field">
+              <label htmlFor="low">Running low at (bottles)</label>
+              <input id="low" type="number" min="0" required value={form.low_stock_at} onChange={set('low_stock_at')} />
+              <small>At this number or below, the admin panel warns you and the shop shows "Only 3 left".</small>
+            </div>
+          </section>
+          <section className="card admin-card">
             <h3>Announcement</h3>
             <div className="field">
               <label htmlFor="notice">Message at the top of every shop page</label>

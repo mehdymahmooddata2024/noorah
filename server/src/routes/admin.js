@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db');
 const { requireAdmin } = require('../middleware/auth');
+const { getSettings } = require('../settings');
 const asyncHandler = require('../utils/asyncHandler');
 
 const router = express.Router();
@@ -20,6 +21,13 @@ router.get('/stats', asyncHandler(async (req, res) => {
   );
   const [recent] = await pool.query(
     'SELECT id, order_number, customer_name, total, status, created_at FROM orders ORDER BY created_at DESC, id DESC LIMIT 6'
+  );
+
+  const { low_stock_at: low } = await getSettings();
+  const [[stock]] = await pool.query(
+    `SELECT COALESCE(SUM(ps.stock <= 0), 0) AS sold_out, COALESCE(SUM(ps.stock > 0 AND ps.stock <= ?), 0) AS low
+     FROM product_sizes ps JOIN products p ON p.id = ps.product_id WHERE p.is_active = 1 AND ps.stock IS NOT NULL`,
+    [low]
   );
 
   const days = [];
@@ -42,7 +50,7 @@ router.get('/stats', asyncHandler(async (req, res) => {
 
   res.json({
     today: days[13], month_sales: monthSales, received, counts, total_orders: orders.length,
-    unread_messages: messages.n, products: { total: products.total, active: Number(products.active) },
+    unread_messages: messages.n, stock: { sold_out: Number(stock.sold_out), low: Number(stock.low) }, products: { total: products.total, active: Number(products.active) },
     days, top: top.map((t) => ({ ...t, sold: Number(t.sold), sales: Number(t.sales) })), recent
   });
 }));

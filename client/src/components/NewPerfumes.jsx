@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
-import { money } from '../format';
+import { bestSize, money } from '../format';
 
 // Shows the Perfume Sprays on sale. Prices, photos and text come from the admin panel.
 export default function NewPerfumes() {
@@ -32,7 +32,7 @@ export default function NewPerfumes() {
       </div>
       <div className="grid">
         {perfumes.map((p) => {
-          const size = p.sizes.find((s) => s.is_default) || p.sizes[0];
+          const size = bestSize(p.sizes);
           return (
             <article key={p.id} className="card soon-card">
               <Link to={`/shop/${p.slug}`} className="soon-photo">
@@ -47,7 +47,7 @@ export default function NewPerfumes() {
                 {size && (
                   <div className="soon-buy">
                     <strong>{money(size.price)} <small>/ {size.ml}ml</small></strong>
-                    <button className="btn btn-solid btn-small" onClick={() => add(p, size)}>Add to Cart</button>
+                    <button className="btn btn-solid btn-small" disabled={size.sold_out} onClick={() => add(p, size)}>{size.sold_out ? 'Sold out' : 'Add to Cart'}</button>
                     <span role="status">{added === p.id && <Link to="/cart">Added. View cart</Link>}</span>
                     <Link to={`/shop/${p.slug}`}>More sizes</Link>
                   </div>

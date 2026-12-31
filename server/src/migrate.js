@@ -19,6 +19,20 @@ async function migrate() {
   await pool.query('CREATE TABLE IF NOT EXISTS settings (name VARCHAR(40) PRIMARY KEY, value VARCHAR(300) NOT NULL)');
   await addColumn('products', 'image_url', 'VARCHAR(200) NULL');
   await addColumn('orders', 'admin_note', 'TEXT NULL');
+  await addColumn('product_sizes', 'stock', 'INT NULL');
+  await addColumn('order_items', 'size_id', 'INT NULL');
+  await addColumn('order_items', 'stock_taken', 'INT NOT NULL DEFAULT 0');
+  await pool.query(`CREATE TABLE IF NOT EXISTS stock_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    size_id INT NOT NULL,
+    product_name VARCHAR(120) NOT NULL,
+    size_ml INT NOT NULL,
+    change_by INT NOT NULL,
+    stock_after INT NULL,
+    reason VARCHAR(20) NOT NULL,
+    note VARCHAR(200) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )`);
   await addFirstSprays();
 }
 

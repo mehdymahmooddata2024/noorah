@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
+import { bestSize } from '../format';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -19,7 +20,7 @@ export default function ProductDetail() {
       .get(`/products/${slug}`)
       .then((res) => {
         setProduct(res.data);
-        setSelectedSize(res.data.sizes.find((s) => s.is_default) || res.data.sizes[0]);
+        setSelectedSize(bestSize(res.data.sizes));
       })
       .catch(() => setNotFound(true));
   }, [slug]);
@@ -36,6 +37,15 @@ export default function ProductDetail() {
   if (!product) return <div className="page container">Loading…</div>;
 
   const notes = product.notes ? product.notes.split(',').map((n) => n.trim()) : [];
+
+  const most = Math.min(20, selectedSize?.left ?? 20);
+  const soldOut = !selectedSize || selectedSize.sold_out;
+
+  function chooseSize(s) {
+    setSelectedSize(s);
+    setQuantity((q) => Math.max(1, Math.min(q, s.left ?? 20)));
+    setAdded(false);
+  }
 
   function handleAdd() {
     addItem({
@@ -75,28 +85,30 @@ export default function ProductDetail() {
             {product.sizes.map((s) => (
               <div
                 key={s.id}
-                className={`size-option ${selectedSize?.id === s.id ? 'selected' : ''}`}
-                onClick={() => setSelectedSize(s)}
+                className={`size-option ${selectedSize?.id === s.id ? 'selected' : ''} ${s.sold_out ? 'is-out' : ''}`}
+                onClick={() => chooseSize(s)}
               >
                 <span className="ml">{s.ml}ml</span>
                 <span className="lbl">{s.label.split('·')[1] || s.label}</span>
-                <span className="pr">৳{s.price}</span>
+                <span className="pr">{s.sold_out ? 'Sold out' : `৳${s.price}`}</span>
               </div>
             ))}
           </div>
 
+          {selectedSize?.left > 0 && <p className="few-left">Only {selectedSize.left} left</p>}
           <div className="qty-row">
             <button className="qty-btn" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button>
             <span>{quantity}</span>
-            <button className="qty-btn" onClick={() => setQuantity((q) => Math.min(20, q + 1))}>+</button>
+            <button className="qty-btn" onClick={() => setQuantity((q) => Math.min(most, q + 1))}>+</button>
           </div>
 
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            <button className="btn btn-solid" onClick={handleAdd}>
-              Add to Cart — ৳{selectedSize ? selectedSize.price * quantity : ''}
+            <button className="btn btn-solid" disabled={soldOut} onClick={handleAdd}>
+              {soldOut ? 'Sold out' : `Add to Cart — ৳${selectedSize.price * quantity}`}
             </button>
             <button
               className="btn btn-ghost"
+              disabled={soldOut}
               onClick={() => {
                 handleAdd();
                 navigate('/cart');

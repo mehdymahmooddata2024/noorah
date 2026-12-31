@@ -1,0 +1,228 @@
+import { Fragment, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import AdminLayout from '../../components/AdminLayout';
+import { useSettings } from '../../context/SettingsContext';
+import { dateTime, money } from '../../format';
+import { downloadCsv } from '../../csv';
+import api from '../../api';
+
+const ACTIONS = [
+  { id: 'restock', action: 'add', label: 'New stock arrived' },
+  { id: 'return', action: 'add', label: 'Customer returned it' },
+  { id: 'sold outside', action: 'remove', label: 'Sold outside the website' },
+  { id: 'damaged', action: 'remove', label: 'Damaged or lost' },
+  { id: 'gift', action: 'remove', label: 'Gift or sample' },
+  { id: 'count', action: 'set', label: 'Set the exact number' },
+  { id: 'stop', action: 'stop', label: 'Stop counting this size' }
+];
+const REASONS = {
+  order: 'Order', cancelled: 'Order cancelled', restock: 'New stock', return: 'Returned', 'sold outside': 'Sold outside',
+  damaged: 'Damaged or lost', gift: 'Gift or sample', count: 'Counted', stopped: 'Stopped counting'
+};
+const STATES = {
+  none: ['Not counted', 'status-shipped'], out: ['Sold out', 'status-cancelled'], low: ['Running low', 'status-pending'], ok: ['In stock', 'status-confirmed']
+};
+
+export default function AdminInventory() {
+  const { settings } = useSettings();
+  const [params, setParams] = useSearchParams();
+  const show = params.get('show') || 'all';
+  const [rows, setRows] = useState(null);
+  const [log, setLog] = useState(null);
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(null);
+  const [form, setForm] = useState({ id: 'restock', amount: '', note: '' });
+  const [counting, setCounting] = useState(null); // { size_id: typed number } while counting everything
+  const [message, setMessage] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  function load() {
+    return Promise.all([
+      api.get('/admin/inventory').then((res) => setRows(res.data)),
+      api.get('/admin/inventory/log').then((res) => setLog(res.data))
+    ]).catch(() => setMessage({ bad: true, text: 'Could not load the stock. Please refresh the page.' }));
+  }
+  useEffect(() => { load(); }, []);
+
+  const state = (r) => (r.stock === null ? 'none' : r.stock <= 0 ? 'out' : r.stock <= settings.low_stock_at ? 'low' : 'ok');
+
+  async function save(changes, text) {
+    setSaving(true);
+    try {
+      await api.post('/admin/inventory', { changes });
+      setMessage({ text });
+      setOpen(null);
+      setCounting(null);
+      window.dispatchEvent(new Event('admin-changed'));
+    } catch (err) {
+      setMessage({ bad: true, text: err.response?.data?.error || 'Could not save. Please try again.' });
+    }
+    await load();
+    setSaving(false);
+  }
+
+  function saveOne(e, r) {
+    e.preventDefault();
+    const { action } = ACTIONS.find((a) => a.id === form.id);
+    save([{ size_id: r.id, action, reason: form.id, amount: Number(form.amount), was: r.stock, note: form.note }], `${r.name} ${r.ml}ml saved.`);
+  }
+
+  function saveCount() {
+    const changes = Object.entries(counting)
+      .filter(([, c]) => c.value !== '')
+      .map(([id, c]) => ({ size_id: Number(id), action: 'set', reason: 'count', amount: Number(c.value), was: c.was }));
+    if (changes.length === 0) {
+      setCounting(null);
+      return;
+    }
+    save(changes, `${changes.length} size${changes.length === 1 ? '' : 's'} saved.`);
+  }
+
+  if (!rows) return <AdminLayout title="Inventory"><p>{message?.text || 'Loading…'}</p></AdminLayout>;
+
+  const words = search.trim().toLowerCase();
+  const found = rows.filter((r) => `${r.name} ${r.category_name} ${r.ml}ml`.toLowerCase().includes(words));
+  const FILTERS = {
+    all: ['All', () => true],
+    refill: ['To refill', (r) => ['low', 'out'].includes(state(r))],
+    ok: ['In stock', (r) => state(r) === 'ok'],
+    none: ['Not counted', (r) => state(r) === 'none']
+  };
+  const shown = found.filter((FILTERS[show] || FILTERS.all)[1]);
+  const counted = rows.filter((r) => r.stock !== null);
+  const total = (f) => counted.reduce((sum, r) => sum + f(r), 0);
+
+  function exportCsv() {
+    downloadCsv('noorah-stock.csv', ['Product', 'Category', 'Size (ml)', 'Stock', 'Status', 'Price (BDT)', 'Value (BDT)', 'Sold in 30 days'],
+      shown.map((r) => [r.name, r.category_name, r.ml, r.stock ?? '', STATES[state(r)][0], r.price, r.stock === null ? '' : r.stock * r.price, r.sold_30]));
+  }
+
+  return (
+    <AdminLayout
+      title="Inventory"
+      actions={counting ? (
+        <>
+          <button className="btn btn-small btn-solid" disabled={saving} onClick={saveCount}>Save count</button>
+          <button className="btn btn-small btn-ghost" onClick={() => setCounting(null)}>Cancel</button>
+        </>
+      ) : (
+        <>
+          <button className="btn btn-small btn-solid" onClick={() => { setCounting({}); setOpen(null); setMessage(null); }}>Count stock</button>
+          <button className="btn btn-small btn-ghost" onClick={exportCsv}>Export CSV</button>
+        </>
+      )}
+    >
+      {message && <div className={`alert ${message.bad ? 'alert-error' : 'alert-success'}`} role="status">{message.text}</div>}
+      {counting && (
+        <div className="alert alert-info">
+          Type how many bottles you have, then press <strong>Save count</strong>. Leave a box empty to skip it. Don't count bottles already set aside for an open order.
+        </div>
+      )}
+      {!counting && counted.length === 0 && (
+        <div className="alert alert-info">
+          Nothing is counted yet, so every size can be ordered without a limit. Press <strong>Count stock</strong> to enter your bottles.
+        </div>
+      )}
+
+      <div className="stat-grid stat-grid-4">
+        <div className="card stat"><span className="stat-label">Bottles in stock</span><strong>{total((r) => r.stock).toLocaleString('en-IN')}</strong><span className="stat-note">{counted.length} of {rows.length} sizes counted</span></div>
+        <div className="card stat"><span className="stat-label">Stock value</span><strong>{money(total((r) => r.stock * r.price))}</strong><span className="stat-note">At your selling prices</span></div>
+        <div className="card stat"><span className="stat-label">Running low</span><strong>{rows.filter((r) => state(r) === 'low').length}</strong><span className="stat-note">{settings.low_stock_at} bottles or fewer</span></div>
+        <div className="card stat"><span className="stat-label">Sold out</span><strong>{rows.filter((r) => state(r) === 'out').length}</strong><span className="stat-note">Customers can't order these</span></div>
+      </div>
+
+      <div className="admin-tools">
+        <input type="search" placeholder="Search perfume or size" aria-label="Search stock" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
+      <div className="category-tabs admin-tabs">
+        {Object.entries(FILTERS).map(([id, [label, test]]) => (
+          <button key={id} className={show === id ? 'active' : ''} onClick={() => setParams(id === 'all' ? {} : { show: id })}>{label} ({found.filter(test).length})</button>
+        ))}
+      </div>
+
+      {shown.length === 0 && <p>{show === 'refill' && !words ? 'Nothing to refill.' : 'Nothing matches.'}</p>}
+      {shown.length > 0 && (
+        <div className="table-wrap card">
+          <table className="admin-table stock-table">
+            <thead><tr><th>Perfume</th><th>Size</th><th>In stock</th><th>Status</th><th>Sold in 30 days</th><th></th></tr></thead>
+            <tbody>
+              {shown.map((r) => {
+                const [label, look] = STATES[state(r)];
+                const action = ACTIONS.find((a) => a.id === form.id).action;
+                return (
+                  <Fragment key={r.id}>
+                    <tr>
+                      <td><strong>{r.name}</strong>{!r.is_active && <small>Hidden from the shop</small>}</td>
+                      <td>{r.ml}ml</td>
+                      <td>
+                        {counting ? (
+                          <input
+                            className="stock-input" type="number" min="0" step="1" inputMode="numeric"
+                            aria-label={`Bottles of ${r.name} ${r.ml}ml`}
+                            placeholder={r.stock ?? '–'}
+                            value={counting[r.id]?.value ?? ''}
+                            onChange={(e) => setCounting({ ...counting, [r.id]: { value: e.target.value, was: counting[r.id] ? counting[r.id].was : r.stock } })}
+                          />
+                        ) : <strong className="stock-number">{r.stock ?? '–'}</strong>}
+                      </td>
+                      <td><span className={`status-badge ${look}`}>{label}</span></td>
+                      <td><span className="only-phone">Sold in 30 days: </span>{r.sold_30}</td>
+                      <td>
+                        {!counting && (
+                          <button
+                            className="btn btn-small btn-ghost" aria-expanded={open === r.id}
+                            onClick={() => { setOpen(open === r.id ? null : r.id); setForm({ id: r.stock === null ? 'count' : 'restock', amount: '', note: '' }); setMessage(null); }}
+                          >
+                            {open === r.id ? 'Close' : 'Update'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                    {open === r.id && !counting && (
+                      <tr>
+                        <td colSpan={6} className="order-detail">
+                          <form className="stock-form" onSubmit={(e) => saveOne(e, r)}>
+                            <div className="field">
+                              <label htmlFor="what">What happened?</label>
+                              <select id="what" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })}>
+                                {ACTIONS.filter((a) => r.stock !== null || ['add', 'set'].includes(a.action)).map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+                              </select>
+                            </div>
+                            {action !== 'stop' && (
+                              <div className="field">
+                                <label htmlFor="amount">{action === 'add' ? 'Bottles to add' : action === 'remove' ? 'Bottles to take out' : 'Bottles you have'}</label>
+                                <input id="amount" type="number" min={action === 'set' ? 0 : 1} step="1" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+                              </div>
+                            )}
+                            <div className="field">
+                              <label htmlFor="why">Note (optional)</label>
+                              <input id="why" maxLength={200} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+                            </div>
+                            <button className="btn btn-small btn-solid" disabled={saving}>Save</button>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <section className="card admin-card" style={{ marginTop: 26 }}>
+        <div className="card-head"><h3>Stock history</h3><span>Latest 200 changes</span></div>
+        {log?.length === 0 && <p>Every stock change will show here.</p>}
+        <div className="stock-log">
+          {log?.map((l) => (
+            <div key={l.id} className="list-row">
+              <span><strong>{l.product_name} {l.size_ml}ml</strong><small>{REASONS[l.reason] || l.reason}{l.note ? `: ${l.note}` : ''} · {dateTime(l.created_at)}</small></span>
+              <span className="list-end"><strong>{l.change_by > 0 ? `+${l.change_by}` : l.change_by === 0 ? '0' : `−${-l.change_by}`}</strong><small>{l.stock_after === null ? 'not counted' : `${l.stock_after} left`}</small></span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </AdminLayout>
+  );
+}

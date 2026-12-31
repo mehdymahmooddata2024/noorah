@@ -40,6 +40,12 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {stats.stock.low + stats.stock.sold_out > 0 && (
+        <div className="alert alert-info">
+          Stock: {stats.stock.sold_out} sold out, {stats.stock.low} running low. <Link to="/admin/inventory?show=refill">See what to refill</Link>
+        </div>
+      )}
+
       <div className="stat-grid">
         <Stat to="/admin/orders" label="Today" value={money(stats.today.sales)} note={`${stats.today.orders} order${stats.today.orders === 1 ? '' : 's'}`} />
         <Stat to="/admin/orders" label="This month" value={money(stats.month_sales)} note="All orders except cancelled" />

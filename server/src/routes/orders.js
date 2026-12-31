@@ -4,6 +4,7 @@ const { requireAdmin } = require('../middleware/auth');
 const { generateOrderNumber } = require('../utils/orderNumber');
 const asyncHandler = require('../utils/asyncHandler');
 const { getSettings } = require('../settings');
+const { lockSize, takeStock, moveOrderStock } = require('../stock');
 
 const router = express.Router();
 
@@ -34,18 +35,16 @@ router.post('/', asyncHandler(async (req, res) => {
     let subtotal = 0;
     const resolvedItems = [];
 
-    for (const item of items) {
-      const [sizeRows] = await conn.query(
-        `SELECT ps.*, p.name AS product_name, p.is_active
-         FROM product_sizes ps JOIN products p ON p.id = ps.product_id
-         WHERE ps.id = ? AND ps.product_id = ?`,
-        [item.size_id, item.product_id]
-      );
-      const size = sizeRows[0];
-      if (!size || !size.is_active) {
+    const orderNumber = generateOrderNumber();
+
+    // Same order every time, so two orders at once can't block each other
+    for (const item of [...items].sort((a, b) => a.size_id - b.size_id)) {
+      const size = await lockSize(conn, item.size_id);
+      if (!size || !size.is_active || size.product_id !== Number(item.product_id)) {
         throw new Error(`One of the items in your cart is no longer available.`);
       }
       const quantity = Math.max(1, Math.min(50, Number(item.quantity) || 1));
+      const stockTaken = await takeStock(conn, size, quantity, orderNumber);
       const lineTotal = Number(size.price) * quantity;
       subtotal += lineTotal;
       resolvedItems.push({
@@ -54,13 +53,14 @@ router.post('/', asyncHandler(async (req, res) => {
         size_ml: size.ml,
         unit_price: size.price,
         quantity,
-        line_total: lineTotal
+        line_total: lineTotal,
+        size_id: size.id,
+        stock_taken: stockTaken
       });
     }
 
     const deliveryFee = subtotal >= settings.free_delivery_over ? 0 : settings.delivery_fee;
     const total = subtotal + deliveryFee;
-    const orderNumber = generateOrderNumber();
 
     const [orderResult] = await conn.query(
       `INSERT INTO orders
@@ -72,9 +72,9 @@ router.post('/', asyncHandler(async (req, res) => {
     const orderId = orderResult.insertId;
     for (const item of resolvedItems) {
       await conn.query(
-        `INSERT INTO order_items (order_id, product_id, product_name, size_ml, unit_price, quantity, line_total)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [orderId, item.product_id, item.product_name, item.size_ml, item.unit_price, item.quantity, item.line_total]
+        `INSERT INTO order_items (order_id, product_id, product_name, size_ml, unit_price, quantity, line_total, size_id, stock_taken)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [orderId, item.product_id, item.product_name, item.size_ml, item.unit_price, item.quantity, item.line_total, item.size_id, item.stock_taken]
       );
     }
 
@@ -129,8 +129,26 @@ router.put('/admin/:id/status', requireAdmin, asyncHandler(async (req, res) => {
   if (!allowed.includes(status)) {
     return res.status(400).json({ error: 'Invalid status.' });
   }
-  await pool.query('UPDATE orders SET status = ? WHERE id = ?', [status, req.params.id]);
-  res.json({ ok: true });
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [[order]] = await conn.query('SELECT id, order_number, status FROM orders WHERE id = ? FOR UPDATE', [req.params.id]);
+    if (!order) {
+      await conn.rollback();
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+    const cancelled = status === 'cancelled';
+    if (cancelled !== (order.status === 'cancelled')) await moveOrderStock(conn, order, cancelled);
+    await conn.query('UPDATE orders SET status = ? WHERE id = ?', [status, order.id]);
+    await conn.commit();
+    res.json({ ok: true });
+  } catch (err) {
+    await conn.rollback();
+    if (!err.status) throw err;
+    res.status(err.status).json({ error: err.message });
+  } finally {
+    conn.release();
+  }
 }));
 
 // Admin: private note on an order
