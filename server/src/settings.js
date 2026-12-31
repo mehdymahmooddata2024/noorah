@@ -1,7 +1,7 @@
 const pool = require('./db');
 
 const DEFAULTS = {
-  whatsapp: '', phone: '', bkash: '', nagad: '', facebook: '',
+  whatsapp: '01871001758', phone: '', bkash: '', nagad: '', facebook: '',
   delivery_fee: 70, free_delivery_over: 2000, notice: ''
 };
 const NUMBERS = ['delivery_fee', 'free_delivery_over'];
