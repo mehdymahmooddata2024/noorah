@@ -1,0 +1,53 @@
+import { Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import ProtectedRoute from './components/ProtectedRoute';
+
+import Home from './pages/Home';
+import Shop from './pages/Shop';
+import ProductDetail from './pages/ProductDetail';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import OrderConfirmation from './pages/OrderConfirmation';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Faq from './pages/Faq';
+import NotFound from './pages/NotFound';
+
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminOrders from './pages/admin/AdminOrders';
+import AdminProducts from './pages/admin/AdminProducts';
+
+function StoreLayout({ children }) {
+  return (
+    <>
+      <Navbar />
+      {children}
+      <Footer />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<StoreLayout><Home /></StoreLayout>} />
+      <Route path="/shop" element={<StoreLayout><Shop /></StoreLayout>} />
+      <Route path="/shop/:slug" element={<StoreLayout><ProductDetail /></StoreLayout>} />
+      <Route path="/cart" element={<StoreLayout><Cart /></StoreLayout>} />
+      <Route path="/checkout" element={<StoreLayout><Checkout /></StoreLayout>} />
+      <Route path="/order/:orderNumber" element={<StoreLayout><OrderConfirmation /></StoreLayout>} />
+      <Route path="/about" element={<StoreLayout><About /></StoreLayout>} />
+      <Route path="/faq" element={<StoreLayout><Faq /></StoreLayout>} />
+      <Route path="/contact" element={<StoreLayout><Contact /></StoreLayout>} />
+
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+      <Route path="/admin/orders" element={<ProtectedRoute><AdminOrders /></ProtectedRoute>} />
+      <Route path="/admin/products" element={<ProtectedRoute><AdminProducts /></ProtectedRoute>} />
+
+      <Route path="*" element={<StoreLayout><NotFound /></StoreLayout>} />
+    </Routes>
+  );
+}

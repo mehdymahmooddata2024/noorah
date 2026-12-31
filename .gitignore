@@ -1,0 +1,9 @@
+node_modules/
+dist/
+server/public/
+deploy/
+.env
+.env.*
+!.env.example
+*.log
+*.zip

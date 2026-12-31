@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import api from '../api';
+import ProductCard from '../components/ProductCard';
+
+export default function Home() {
+  const [featured, setFeatured] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    api.get('/products').then((res) => setFeatured(res.data.filter((p) => p.is_featured).slice(0, 4)));
+    api.get('/categories').then((res) => setCategories(res.data));
+  }, []);
+
+  return (
+    <div>
+      <section className="hero">
+        <video className="hero-media" src="/video/hero.mp4" autoPlay muted loop playsInline poster="/images/cover.png" />
+        <div className="hero-overlay">
+          <span className="eyebrow">Noorah</span>
+          <h1>Attar of Light</h1>
+          <p className="tagline">Oud &amp; attar oils, bottled by the millilitre.</p>
+          <p className="lede">
+            A collection of signature ouds, Arabian classics and bold modern blends — hand-selected
+            and sold fresh, from 3ml travel vials to full collector bottles.
+          </p>
+          <div className="hero-actions">
+            <Link to="/shop" className="btn btn-solid">Shop the Collection</Link>
+            <Link to="/about" className="btn btn-ghost">Our Story</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="trust-strip container">
+        <div className="trust-item">Cash on delivery, nationwide</div>
+        <div className="trust-item">Fresh-bottled to order</div>
+        <div className="trust-item">Original blends — no clone names</div>
+        <div className="trust-item">Dated &amp; batch-labelled bottles</div>
+      </section>
+
+      <section className="page container">
+        <div className="section-head">
+          <span className="eyebrow">Explore</span>
+          <h2>Three Collections</h2>
+          <p>Each bottle is priced per millilitre so you can start small or go all in.</p>
+        </div>
+        <div className="grid">
+          {categories.map((c) => (
+            <Link key={c.id} to={`/shop?category=${c.slug}`} className="card" style={{ padding: '32px 24px' }}>
+              <span className="eyebrow">{c.name}</span>
+              <h3 style={{ marginTop: 10 }}>{c.name}</h3>
+              <p>{c.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="page container" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <span className="eyebrow">The Ritual</span>
+          <h2>How to Wear Attar</h2>
+          <p>One bottle, three steps. Oil-based attar behaves differently from a spray — here's how to get it right.</p>
+        </div>
+        <div className="steps-grid">
+          <div className="step-card">
+            <span className="step-num">01</span>
+            <h3>Dab, don't spray</h3>
+            <p>Touch a drop to your pulse points — wrists, neck, behind the ears. A little goes a long way; attar is concentrated oil, not diluted spray.</p>
+          </div>
+          <div className="step-card">
+            <span className="step-num">02</span>
+            <h3>Let it bloom</h3>
+            <p>Give it a minute or two on skin before judging the scent. Oil-based attar opens up slowly as it warms, unlike alcohol sprays that hit all at once.</p>
+          </div>
+          <div className="step-card">
+            <span className="step-num">03</span>
+            <h3>Reapply light</h3>
+            <p>Because it's oil, attar lingers for hours. Touch up lightly later in the day rather than reapplying heavily.</p>
+          </div>
+        </div>
+      </section>
+
+      {featured.length > 0 && (
+        <section className="page container" style={{ paddingTop: 0 }}>
+          <div className="section-head">
+            <span className="eyebrow">Best Loved</span>
+            <h2>Featured Blends</h2>
+          </div>
+          <div className="grid">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="page container" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <span className="eyebrow">Authenticity</span>
+          <h2>How You Know It's Real</h2>
+          <p>Bangladesh's attar market has a lot of cut compound passed off as oud. Three checks you can run yourself.</p>
+        </div>
+        <div className="compare-grid">
+          <div className="compare-card">
+            <span className="eyebrow">Test 01</span>
+            <h3>How it sits on skin</h3>
+            <div className="compare-row real">
+              <strong>Real</strong>
+              <p>Oil-based, warms slowly on skin and lasts for hours.</p>
+            </div>
+            <div className="compare-row fake">
+              <strong>Fake</strong>
+              <p>Alcohol-heavy — a sharp burst up front that fades within an hour.</p>
+            </div>
+          </div>
+          <div className="compare-card">
+            <span className="eyebrow">Test 02</span>
+            <h3>The bottle itself</h3>
+            <div className="compare-row real">
+              <strong>Real</strong>
+              <p>Named blend, MFG/EXP dates and batch info on every bottle.</p>
+            </div>
+            <div className="compare-row fake">
+              <strong>Fake</strong>
+              <p>No dates, no batch number — just a vague "Arabian perfume" label.</p>
+            </div>
+          </div>
+          <div className="compare-card">
+            <span className="eyebrow">Test 03</span>
+            <h3>The price</h3>
+            <div className="compare-row real">
+              <strong>Real</strong>
+              <p>Oud and rose cost more than musk or citrus blends — raw material cost, not arbitrary markup.</p>
+            </div>
+            <div className="compare-row fake">
+              <strong>Fake</strong>
+              <p>Every "luxury" scent priced the same, regardless of what's supposedly inside.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container" style={{ paddingBottom: 80 }}>
+        <div className="card" style={{ padding: '40px', textAlign: 'center' }}>
+          <span className="eyebrow">Ordering</span>
+          <h2>Inbox to Order, or Checkout Online</h2>
+          <p>
+            Order directly through the website with cash on delivery, bKash or Nagad — or message us
+            on WhatsApp if you'd rather chat first.
+          </p>
+          <Link to="/contact" className="btn btn-ghost" style={{ marginTop: 16 }}>Get in Touch</Link>
+        </div>
+      </section>
+    </div>
+  );
+}
