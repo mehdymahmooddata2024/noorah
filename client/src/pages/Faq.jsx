@@ -27,7 +27,7 @@ const FAQ_GROUPS = [
     items: [
       {
         q: 'Is this perfume oil, or an alcohol-based spray?',
-        a: 'Our perfumes are oil-based fragrance concentrate — no alcohol. They behave differently from a spray: the oil warms into the scent over a minute or two rather than hitting all at once.'
+        a: 'Every perfume on sale today is oil-based fragrance concentrate — no alcohol. They behave differently from a spray: the oil warms into the scent over a minute or two rather than hitting all at once. Our four upcoming perfumes are planned as both an oil and an alcohol-based Eau de Parfum spray, clearly labelled.'
       },
       {
         q: 'Why are some scents priced higher than others?',
