@@ -659,3 +659,8 @@ table.admin-table tr:last-child td { border-bottom: 0; }
   .stock-form { grid-template-columns: 1fr; }
   .only-phone { display: inline; }
 }
+/* Small screens: the admin menu wraps, so every page stays in view */
+@media (max-width: 760px) {
+  .admin-sidebar nav { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .admin-sidebar nav a { padding: 8px 12px; background: rgba(255, 255, 255, 0.07); }
+}
