@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import ProductCard from '../components/ProductCard';
+import ComingSoon from '../components/ComingSoon';
 
 export default function Home() {
   const [featured, setFeatured] = useState([]);
@@ -37,6 +38,10 @@ export default function Home() {
         <div className="trust-item">Original blends — no clone names</div>
         <div className="trust-item">Dated &amp; batch-labelled bottles</div>
       </section>
+
+      <div className="page container" style={{ paddingBottom: 0 }}>
+        <ComingSoon />
+      </div>
 
       <section className="page container">
         <div className="section-head">
