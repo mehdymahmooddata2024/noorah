@@ -7,3 +7,11 @@ deploy/
 !.env.example
 *.log
 *.zip
+
+# Private business documents (recipes, plans, notes) never go to GitHub
+*.docx
+*.xlsx
+*.pdf
+*recipe*
+*Recipe*
+private-*

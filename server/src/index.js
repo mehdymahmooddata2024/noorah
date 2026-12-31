@@ -14,7 +14,7 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || '*' }));
 app.use(express.json());
 
-app.get('/api/health', (req, res) => res.json({ ok: true, brand: 'Noorah — Attar of Light' }));
+app.get('/api/health', (req, res) => res.json({ ok: true, brand: 'Noorah — Perfume of Light' }));
 
 app.use('/api/categories', categoriesRouter);
 app.use('/api/products', productsRouter);

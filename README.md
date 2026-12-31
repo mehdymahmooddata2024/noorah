@@ -1,6 +1,6 @@
-# Noorah — Attar of Light
+# Noorah — Perfume of Light
 
-Full-stack e-commerce site for the Noorah attar/oud brand: React (Vite) frontend,
+Full-stack e-commerce site for the Noorah perfume brand: React (Vite) frontend,
 Node.js/Express API, MySQL database.
 
 ## Structure
@@ -81,9 +81,13 @@ First-time setup on a new, empty database: fill in `.env`, then run `npm run set
 
 ## Deploying
 
-`.github/workflows/deploy.yml` builds the storefront and uploads the changed files
-over FTPS. It needs these repository secrets: `FTP_SERVER`, `FTP_USERNAME`,
-`FTP_PASSWORD`. Use an FTP account limited to the `noorah-app` folder.
+Every push to `main` goes live by itself, usually within about 6 minutes:
 
-If `server/package.json` dependencies change, also click **Run NPM Install** in
-cPanel > Setup Node.js App.
+1. `.github/workflows/publish.yml` builds the site and saves it to the `live` branch.
+   If the build fails, the live site stays as it is.
+2. A cPanel cron job checks that branch every 5 minutes and runs `hosting/install.sh`,
+   which copies the new version into `noorah-app`, installs packages if they changed,
+   and restarts the app. It never touches `.env` or the database.
+
+Don't edit the `live` branch by hand. The install log is `noorah-deploy.log` in the
+hosting home folder.
