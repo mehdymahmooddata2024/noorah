@@ -4,9 +4,9 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <h4>Noorah — Attar of Light</h4>
+            <h4>Noorah — Perfume of Light</h4>
             <p>
-              Hand-selected attar and oud oils, bottled by the millilitre. Rooted in Arabian
+              Hand-selected perfume and oud oils, bottled by the millilitre. Rooted in Arabian
               perfumery tradition, made for everyday wear.
             </p>
           </div>
