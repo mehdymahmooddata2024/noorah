@@ -26,8 +26,8 @@ const FAQ_GROUPS = [
     title: 'Products & Authenticity',
     items: [
       {
-        q: 'Is this real attar, or an alcohol-based perfume?',
-        a: 'Attar here means oil-based fragrance concentrate — no alcohol. It behaves differently from a spray perfume: it warms into the scent over a minute or two rather than hitting all at once.'
+        q: 'Is this perfume oil, or an alcohol-based spray?',
+        a: 'Our perfumes are oil-based fragrance concentrate — no alcohol. They behave differently from a spray: the oil warms into the scent over a minute or two rather than hitting all at once.'
       },
       {
         q: 'Why are some scents priced higher than others?',
@@ -44,7 +44,7 @@ const FAQ_GROUPS = [
     ]
   },
   {
-    title: 'Using Attar',
+    title: 'Using Your Perfume',
     items: [
       {
         q: 'How do I apply it?',
@@ -52,7 +52,7 @@ const FAQ_GROUPS = [
       },
       {
         q: 'How long does the scent last?',
-        a: 'Oil-based attar generally lasts longer on skin than alcohol sprays since it evaporates more slowly. Exact longevity still varies by blend — ouds and muskier notes tend to last longest.'
+        a: 'Oil-based perfume generally lasts longer on skin than alcohol sprays since it evaporates more slowly. Exact longevity still varies by blend — ouds and muskier notes tend to last longest.'
       },
       {
         q: 'How should I store it?',
