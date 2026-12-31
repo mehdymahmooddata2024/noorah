@@ -6,7 +6,7 @@ export default function About() {
         <h2>Noorah — Perfume of Light</h2>
       </div>
 
-      <img src="/images/welcome-poster.jpg" alt="Noorah brand poster" style={{ borderRadius: 12, marginBottom: 32, border: '1px solid var(--border)' }} />
+      <img src="/images/welcome-poster.jpg" alt="Noorah perfume spray bottle" className="about-photo" />
 
       <p>
         Noorah began as a small counter of hand-labelled perfume bottles — oud, musk, rose and bakhur,
@@ -27,7 +27,9 @@ export default function About() {
         we bottle it fresh to order.
       </p>
 
-      <img src="/images/collection-poster.jpg" alt="The Noorah collection" style={{ borderRadius: 12, marginTop: 32, border: '1px solid var(--border)' }} />
+      <div className="navy-frame" style={{ marginTop: 32 }}>
+        <img src="/images/collection-poster.jpg" alt="The Noorah collection" />
+      </div>
 
       <h3 style={{ marginTop: 40 }}>From the Counter</h3>
       <div className="about-gallery">
