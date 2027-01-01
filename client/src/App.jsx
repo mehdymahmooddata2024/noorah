@@ -18,6 +18,7 @@ import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminProducts from './pages/admin/AdminProducts';
+import Music from './components/Music';
 import Reels from './pages/Reels';
 import Articles from './pages/Articles';
 import Article from './pages/Article';
@@ -42,6 +43,8 @@ function StoreLayout({ children }) {
 
 export default function App() {
   return (
+    <>
+    <Music />
     <Routes>
       <Route path="/" element={<StoreLayout><Home /></StoreLayout>} />
       <Route path="/shop" element={<StoreLayout><Shop /></StoreLayout>} />
@@ -68,5 +71,6 @@ export default function App() {
 
       <Route path="*" element={<StoreLayout><NotFound /></StoreLayout>} />
     </Routes>
+    </>
   );
 }
