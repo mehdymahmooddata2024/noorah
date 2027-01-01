@@ -18,6 +18,7 @@ import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminProducts from './pages/admin/AdminProducts';
+import Reels from './pages/Reels';
 import AdminInventory from './pages/admin/AdminInventory';
 import AdminStockReport from './pages/admin/AdminStockReport';
 import AdminCustomers from './pages/admin/AdminCustomers';
@@ -46,6 +47,7 @@ export default function App() {
       <Route path="/cart" element={<StoreLayout><Cart /></StoreLayout>} />
       <Route path="/checkout" element={<StoreLayout><Checkout /></StoreLayout>} />
       <Route path="/order/:orderNumber" element={<StoreLayout><OrderConfirmation /></StoreLayout>} />
+      <Route path="/reels" element={<StoreLayout><Reels /></StoreLayout>} />
       <Route path="/about" element={<StoreLayout><About /></StoreLayout>} />
       <Route path="/faq" element={<StoreLayout><Faq /></StoreLayout>} />
       <Route path="/contact" element={<StoreLayout><Contact /></StoreLayout>} />

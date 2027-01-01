@@ -4,6 +4,7 @@ import api from '../api';
 import ProductCard from '../components/ProductCard';
 import NewPerfumes from '../components/NewPerfumes';
 import PotionFinder from '../components/PotionFinder';
+import Reels from '../components/Reels';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -48,6 +49,10 @@ export default function Home() {
       </div>
 
       <PotionFinder products={products} />
+
+      <div className="page container" style={{ paddingBottom: 0 }}>
+        <Reels strip />
+      </div>
 
       <section className="page container">
         <div className="section-head">

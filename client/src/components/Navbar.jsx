@@ -17,6 +17,7 @@ export default function Navbar() {
         <ul className="nav-links">
           <li><NavLink to="/" end onClick={() => setOpen(false)}>Home</NavLink></li>
           <li><NavLink to="/shop" onClick={() => setOpen(false)}>Shop</NavLink></li>
+          <li><NavLink to="/reels" onClick={() => setOpen(false)}>Reels</NavLink></li>
           <li><NavLink to="/about" onClick={() => setOpen(false)}>About</NavLink></li>
           <li><NavLink to="/faq" onClick={() => setOpen(false)}>FAQ</NavLink></li>
           <li><NavLink to="/contact" onClick={() => setOpen(false)}>Contact</NavLink></li>
