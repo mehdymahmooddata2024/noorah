@@ -1,5 +1,5 @@
 const pool = require('./db');
-const { addFirstSprays } = require('./sprays');
+const { addFirstSprays, restoreAquaMist } = require('./sprays');
 const { addSiteReels } = require('./reels');
 const { createTables: createVisitTables } = require('./visits');
 
@@ -57,6 +57,7 @@ async function migrate() {
   await createVisitTables();
   await addSiteReels();
   await addFirstSprays();
+  await restoreAquaMist();
 }
 
 module.exports = migrate;

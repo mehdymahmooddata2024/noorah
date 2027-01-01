@@ -212,7 +212,7 @@ export default function AdminProducts() {
                   onChange={(e) => { uploadPhoto(p, e.target.files[0]); e.target.value = ''; }}
                 />
               </label>
-              {p.image_url && <button className="btn btn-small btn-ghost" onClick={() => run(p, () => api.delete(`/products/${p.id}/image`))}>Remove photo</button>}
+              {p.image_url && <button className="btn btn-small btn-ghost" onClick={() => window.confirm(`Remove the photo of "${p.name}"? The shop will show a plain bottle instead.`) && run(p, () => api.delete(`/products/${p.id}/image`))}>Remove photo</button>}
               <button className="btn btn-small btn-ghost" onClick={() => toggle(p, 'is_featured')}>{p.is_featured ? 'Take off homepage' : 'Show on homepage'}</button>
               <button className="btn btn-small btn-ghost" onClick={() => toggle(p, 'is_active')}>{p.is_active ? 'Hide' : 'Put on sale'}</button>
               <button className="btn btn-small btn-danger" onClick={() => handleDelete(p)}>Delete</button>

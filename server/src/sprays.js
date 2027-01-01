@@ -51,4 +51,14 @@ async function addFirstSprays() {
   }
 }
 
-module.exports = { spraySizes, addFirstSprays };
+// 2 January 2027: the Aqua Mist photo was removed by mistake in the admin panel.
+// Puts it back and on the homepage, once; later changes in the admin panel stay as they are.
+async function restoreAquaMist() {
+  const [first] = await pool.query("INSERT IGNORE INTO settings (name, value) VALUES ('aqua_mist_restored', 'yes')");
+  if (first.affectedRows === 0) return;
+  await pool.query(
+    "UPDATE products SET image_url = COALESCE(image_url, '/images/new/aqua-mist.jpg'), is_featured = 1, is_active = 1 WHERE slug = 'aqua-mist'"
+  );
+}
+
+module.exports = { spraySizes, addFirstSprays, restoreAquaMist };
