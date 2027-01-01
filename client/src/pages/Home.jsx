@@ -5,6 +5,8 @@ import ProductCard from '../components/ProductCard';
 import NewPerfumes from '../components/NewPerfumes';
 import PotionFinder from '../components/PotionFinder';
 import Reels from '../components/Reels';
+import ArticleCard from '../components/ArticleCard';
+import { useArticles } from '../articles';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -15,6 +17,7 @@ export default function Home() {
     api.get('/categories').then((res) => setCategories(res.data));
   }, []);
 
+  const articles = useArticles();
   const featured = products.filter((p) => p.is_featured).slice(0, 4);
 
   return (
@@ -155,6 +158,17 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {articles?.length > 0 && (
+        <section className="page container" style={{ paddingTop: 0 }}>
+          <div className="section-head">
+            <span className="eyebrow">Articles</span>
+            <h2>The Perfume Guide</h2>
+          </div>
+          <div className="article-grid">{articles.slice(0, 3).map((a) => <ArticleCard key={a.slug} article={a} />)}</div>
+          <p className="reels-more"><Link to="/articles">See all articles</Link></p>
+        </section>
+      )}
 
       <section className="container" style={{ paddingBottom: 80 }}>
         <div className="card" style={{ padding: '40px', textAlign: 'center' }}>

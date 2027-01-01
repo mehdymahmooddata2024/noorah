@@ -12,6 +12,7 @@ const settingsRouter = require('./routes/settings');
 const adminRouter = require('./routes/admin');
 const inventoryRouter = require('./routes/inventory');
 const migrate = require('./migrate');
+const addPages = require('./pages');
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), {
 
 // Storefront: built React files, with index.html for client-side routes
 const publicDir = path.join(__dirname, '..', 'public');
+addPages(app, publicDir);
 app.use(express.static(publicDir));
 app.get('*', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 

@@ -31,6 +31,7 @@ export default function Footer() {
               {settings.phone && <li><a href={`tel:${settings.phone}`}>Call: {settings.phone}</a></li>}
               {settings.facebook && <li><a href={settings.facebook} target="_blank" rel="noreferrer">Facebook</a></li>}
               <li>Cash on delivery available</li>
+              <li><a href="/articles">Articles</a></li>
               <li><a href="/faq">FAQ</a></li>
               <li><a href="/contact">Contact us</a></li>
             </ul>
