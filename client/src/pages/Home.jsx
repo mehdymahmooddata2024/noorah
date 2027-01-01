@@ -21,7 +21,8 @@ export default function Home() {
 
   const articles = useArticles();
   const { settings } = useSettings();
-  const featured = products.filter((p) => p.is_featured).slice(0, 4);
+  // The sprays have their own section at the top, so they aren't repeated here
+  const featured = products.filter((p) => p.is_featured && p.category_slug !== 'perfume-sprays').slice(0, 10);
 
   return (
     <div>
@@ -63,9 +64,10 @@ export default function Home() {
         <section className="page container" style={{ paddingBottom: 0 }}>
           <div className="section-head">
             <span className="eyebrow">Best Loved</span>
-            <h2>Featured Blends</h2>
+            <h2>Featured Attars</h2>
+            <p>Perfume oils you can try from a small 3ml bottle.</p>
           </div>
-          <div className="grid product-grid">
+          <div className="grid product-grid featured-grid">
             {featured.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

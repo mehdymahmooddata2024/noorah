@@ -1050,3 +1050,10 @@ button.payment-option { text-align: left; }
 .visit-pages li { padding: 4px 0; }
 .visit-pages small { display: inline; margin-left: 10px; }
 @media (max-width: 600px) { .visit-head { align-items: flex-start; flex-direction: column; gap: 4px; } .visit-end { text-align: left; } .visit-end small { display: inline; margin-left: 8px; } }
+
+/* Featured attars: five fit in one row on a computer; on phones a last single card fills its row */
+.featured-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; }
+@media (max-width: 600px) {
+  .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .featured-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
