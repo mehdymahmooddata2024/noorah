@@ -4,6 +4,7 @@ const { requireAdmin } = require('../middleware/auth');
 const { generateOrderNumber } = require('../utils/orderNumber');
 const asyncHandler = require('../utils/asyncHandler');
 const { getSettings } = require('../settings');
+const { markOrder } = require('../visits');
 const { lockSize, takeStock, moveOrderStock } = require('../stock');
 
 const router = express.Router();
@@ -79,6 +80,7 @@ router.post('/', asyncHandler(async (req, res) => {
     }
 
     await conn.commit();
+    markOrder(req.headers['x-visit'], orderNumber).catch(() => {}); // only for the visitor page, never stops an order
     res.status(201).json({ order_number: orderNumber, subtotal, delivery_fee: deliveryFee, total });
   } catch (err) {
     await conn.rollback();

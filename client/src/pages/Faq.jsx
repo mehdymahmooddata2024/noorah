@@ -20,6 +20,10 @@ const FAQ_GROUPS = [
       {
         q: 'How long does delivery take?',
         a: 'Dhaka orders typically arrive within 1–2 days. Outside Dhaka, expect 3–5 days depending on the courier\'s reach in your district.'
+      },
+      {
+        q: 'What does this site record when I visit?',
+        a: 'We count which pages are opened, for how long, the type of device and the site you came from, so we can improve the shop. We do not save your IP address and we use no advertising trackers. If you place an order, that visit is linked to your order. Visit records are deleted after 180 days.'
       }
     ]
   },

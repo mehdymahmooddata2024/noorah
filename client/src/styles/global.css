@@ -1035,3 +1035,18 @@ button.payment-option { text-align: left; }
 .admin-card .free-track { margin: 4px 0 10px; }
 .reel figcaption small { display: block; color: var(--text-muted); font-weight: 400; font-size: 0.78rem; }
 @media (max-width: 760px) { .reel-form { grid-template-columns: minmax(0, 1fr); } .reel-form .btn { justify-self: stretch; } }
+
+/* Visitors in the admin panel */
+.share-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--border); color: var(--cream); }
+.share-row .free-track { grid-column: 1 / -1; margin: 0; height: 6px; }
+.share-row .free-track i { background: #3565b3; }
+.visit { border-top: 1px solid var(--border); }
+.visit-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 4px; border: 0; background: none; color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
+.visit-head:hover { background: var(--black-soft); }
+.visit-head:focus-visible { outline: 3px solid var(--accent); }
+.visit-head .status-badge { margin-left: 8px; }
+.visit-end { flex: none; text-align: right; font-size: 0.9rem; }
+.visit-pages { margin: 0 0 14px; padding: 10px 16px 10px 36px; background: var(--black-soft); border-radius: 8px; color: var(--cream); }
+.visit-pages li { padding: 4px 0; }
+.visit-pages small { display: inline; margin-left: 10px; }
+@media (max-width: 600px) { .visit-head { align-items: flex-start; flex-direction: column; gap: 4px; } .visit-end { text-align: left; } .visit-end small { display: inline; margin-left: 8px; } }

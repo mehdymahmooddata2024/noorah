@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
+import { visitKeys } from '../visit';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
 import { deliveryFee as feeFor, money } from '../format';
@@ -47,7 +48,7 @@ export default function Checkout() {
         ...form,
         items: items.map((i) => ({ product_id: i.product_id, size_id: i.size_id, quantity: i.quantity }))
       };
-      const { data } = await api.post('/orders', payload);
+      const { data } = await api.post('/orders', payload, { headers: { 'X-Visit': visitKeys()?.visit || '' } });
       clearCart();
       navigate(`/order/${data.order_number}`);
     } catch (err) {

@@ -11,6 +11,7 @@ const contactRouter = require('./routes/contact');
 const settingsRouter = require('./routes/settings');
 const adminRouter = require('./routes/admin');
 const reelsRouter = require('./routes/reels');
+const visitsRouter = require('./routes/visits');
 const inventoryRouter = require('./routes/inventory');
 const migrate = require('./migrate');
 const addPages = require('./pages');
@@ -29,6 +30,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/contact', contactRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/reels', reelsRouter);
+app.use('/api/visits', visitsRouter);
 app.use('/api/admin/inventory', inventoryRouter);
 app.use('/api/admin', adminRouter);
 
