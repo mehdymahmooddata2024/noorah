@@ -15,15 +15,20 @@ export default function Music() {
   const inAdmin = useLocation().pathname.startsWith('/admin');
   const want = on && !inAdmin;
 
+  function play(a) {
+    a.volume = VOLUME;
+    if (a.currentTime === 0) a.currentTime = Number(read(window.sessionStorage, 'noorah_music_at')) || 0;
+    a.play().catch(() => {}); // not allowed yet: the next tap tries again
+  }
+
   useEffect(() => {
     const a = audio.current;
     const otherSound = () => [...document.querySelectorAll('video')].some((v) => !v.muted && !v.paused && !v.ended);
     const start = () => {
-      if (!want || document.hidden || otherSound() || !a.paused) return;
-      a.volume = VOLUME;
-      if (a.currentTime === 0) a.currentTime = Number(read(window.sessionStorage, 'noorah_music_at')) || 0;
-      a.play().catch(() => {}); // not allowed yet: the next tap tries again
+      if (want && !document.hidden && !otherSound() && a.paused) play(a);
     };
+    // The music button decides for itself, so a tap on it must not count here
+    const tap = (e) => { if (!e.target.closest?.('.music-btn')) start(); };
     // A reel with sound takes over, and the music comes back after it
     const videoPlays = (e) => { if (e.target.tagName === 'VIDEO' && !e.target.muted) a.pause(); };
     const videoStops = (e) => { if (e.target.tagName === 'VIDEO' && !e.target.muted) setTimeout(start, 400); };
@@ -31,16 +36,16 @@ export default function Music() {
     const leave = () => write(window.sessionStorage, 'noorah_music_at', String(a.currentTime));
 
     if (want) start(); else a.pause();
-    document.addEventListener('click', start);
-    document.addEventListener('keydown', start);
+    // iPhones only report a click on links and buttons, so listen for the finger too
+    const TAPS = ['click', 'touchend', 'pointerup', 'keydown'];
+    TAPS.forEach((t) => document.addEventListener(t, tap));
     document.addEventListener('play', videoPlays, true);
     document.addEventListener('pause', videoStops, true);
     document.addEventListener('ended', videoStops, true);
     document.addEventListener('visibilitychange', visible);
     window.addEventListener('pagehide', leave);
     return () => {
-      document.removeEventListener('click', start);
-      document.removeEventListener('keydown', start);
+      TAPS.forEach((t) => document.removeEventListener(t, tap));
       document.removeEventListener('play', videoPlays, true);
       document.removeEventListener('pause', videoStops, true);
       document.removeEventListener('ended', videoStops, true);
@@ -50,16 +55,18 @@ export default function Music() {
   }, [want]);
 
   function toggle() {
-    write(window.localStorage, 'noorah_music', on ? 'off' : 'on');
-    setOn(!on);
+    // Go by what the visitor hears: silent means play, even if the browser blocked the start
+    write(window.localStorage, 'noorah_music', playing ? 'off' : 'on');
+    setOn(!playing);
+    if (playing) audio.current.pause(); else play(audio.current);
   }
 
   return (
     <>
       <audio ref={audio} src={SRC} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       {!inAdmin && (
-        <button type="button" className={`music-btn ${playing ? 'is-playing' : ''}`} onClick={toggle} aria-pressed={on} aria-label={on ? 'Turn music off' : 'Turn music on'}>
-          <span aria-hidden="true">♪</span> {on ? 'Music on' : 'Music off'}
+        <button type="button" className={`music-btn ${playing ? 'is-playing' : ''}`} onClick={toggle}>
+          <span aria-hidden="true">♪</span> {playing ? 'Music on' : 'Play music'}
         </button>
       )}
     </>
