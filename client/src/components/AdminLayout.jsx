@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/admin/orders', label: 'Orders', badge: 'pending' },
   { to: '/admin/products', label: 'Products' },
   { to: '/admin/inventory', label: 'Inventory', badge: 'stock' },
+  { to: '/admin/reels', label: 'Reels' },
   { to: '/admin/customers', label: 'Customers' },
   { to: '/admin/messages', label: 'Messages', badge: 'messages' },
   { to: '/admin/settings', label: 'Settings' }

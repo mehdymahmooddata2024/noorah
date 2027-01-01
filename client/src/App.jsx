@@ -26,6 +26,7 @@ import Effects from './components/Effects';
 import Reels from './pages/Reels';
 import Articles from './pages/Articles';
 import Article from './pages/Article';
+import AdminReels from './pages/admin/AdminReels';
 import AdminInventory from './pages/admin/AdminInventory';
 import AdminStockReport from './pages/admin/AdminStockReport';
 import AdminCustomers from './pages/admin/AdminCustomers';
@@ -83,6 +84,7 @@ export default function App() {
       <Route path="/admin/products" element={<ProtectedRoute><AdminProducts /></ProtectedRoute>} />
       <Route path="/admin/inventory" element={<ProtectedRoute><AdminInventory /></ProtectedRoute>} />
       <Route path="/admin/inventory/report" element={<ProtectedRoute><AdminStockReport /></ProtectedRoute>} />
+      <Route path="/admin/reels" element={<ProtectedRoute><AdminReels /></ProtectedRoute>} />
       <Route path="/admin/customers" element={<ProtectedRoute><AdminCustomers /></ProtectedRoute>} />
       <Route path="/admin/messages" element={<ProtectedRoute><AdminMessages /></ProtectedRoute>} />
       <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />

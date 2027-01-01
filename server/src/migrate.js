@@ -1,5 +1,6 @@
 const pool = require('./db');
 const { addFirstSprays } = require('./sprays');
+const { addFirstReels } = require('./reels');
 
 // Adds what newer versions need to an existing database. Safe to run on every start.
 async function addColumn(table, column, type) {
@@ -41,6 +42,18 @@ async function migrate() {
       if (err.code !== 'ER_DUP_KEYNAME') throw err; // another app process added it first
     });
   }
+  await pool.query(`CREATE TABLE IF NOT EXISTS reels (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(80) NOT NULL,
+    video_url VARCHAR(200) NOT NULL,
+    cover_url VARCHAR(200) NOT NULL,
+    is_wide TINYINT(1) NOT NULL DEFAULT 0,
+    is_ai TINYINT(1) NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  ) CHARACTER SET utf8mb4`);
+  await addFirstReels();
   await addFirstSprays();
 }
 

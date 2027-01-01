@@ -1023,3 +1023,15 @@ button.payment-option { text-align: left; }
 /* A line through the note while the music is off */
 .music-btn { position: relative; inset: auto; }
 .music-btn:not(.is-playing)::after { content: ''; position: absolute; width: 24px; height: 2px; border-radius: 2px; background: #fff; transform: rotate(-45deg); }
+
+/* Reels in the admin panel */
+.reel-form { border: 0; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: center; }
+.reel-form .field { min-width: 0; }
+.reel-form .field input { width: 100%; min-width: 0; }
+.reel-form:disabled { opacity: 0.75; }
+.reel-form .btn { justify-self: end; }
+.reel-ai { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.reel-ai input { width: 20px; height: 20px; }
+.admin-card .free-track { margin: 4px 0 10px; }
+.reel figcaption small { display: block; color: var(--text-muted); font-weight: 400; font-size: 0.78rem; }
+@media (max-width: 760px) { .reel-form { grid-template-columns: minmax(0, 1fr); } .reel-form .btn { justify-self: stretch; } }

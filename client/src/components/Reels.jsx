@@ -1,46 +1,45 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../api';
 
-// Each reel is /video/reels/<id>.mp4 with a cover picture <id>.jpg
-const REELS = [
-  { id: 'floral-evening', title: 'A soft evening', wide: true },
-  { id: 'meet-noorah', title: 'Meet Noorah' },
-  { id: 'marble-bottle', title: 'Gold on marble' },
-  { id: 'morning-walk', title: 'Morning walk', wide: true },
-  { id: 'first-impression', title: 'First impression' },
-  { id: 'black-dress', title: 'Evening elegance', wide: true },
-  { id: 'one-touch', title: 'One touch' },
-  { id: 'signature-cartoon', title: 'Wear your signature' }
-];
+const ON_HOME = 8;
 
-function Reel({ reel, playing, onPlay, onStop }) {
+function Reel({ reel, showAi, playing, onPlay, onStop }) {
   const video = useRef(null);
 
   useEffect(() => {
     if (playing) video.current?.play().catch(() => {});
   }, [playing]);
 
-  const src = `/video/reels/${reel.id}`;
   return (
-    <figure className={`reel ${reel.wide ? 'reel-wide' : ''}`}>
+    <figure className={`reel ${reel.is_wide ? 'reel-wide' : ''}`}>
       <div className="reel-frame">
         {playing ? (
-          <video ref={video} src={`${src}.mp4`} poster={`${src}.jpg`} controls playsInline onEnded={onStop} aria-label={reel.title} />
+          <video ref={video} src={reel.video_url} poster={reel.cover_url} controls playsInline onEnded={onStop} aria-label={reel.title} />
         ) : (
           <button type="button" onClick={onPlay} aria-label={`Play the reel: ${reel.title}`}>
-            <img src={`${src}.jpg`} alt="" loading="lazy" />
+            <img src={reel.cover_url} alt="" loading="lazy" />
             <span className="reel-play" aria-hidden="true">▶</span>
           </button>
         )}
       </div>
-      <figcaption>{reel.title}</figcaption>
+      <figcaption>{reel.title}{showAi && !!reel.is_ai && <small>Made with AI</small>}</figcaption>
     </figure>
   );
 }
 
+// The reels come from the admin panel.
 // strip: one row to swipe through (home page). Otherwise every reel is shown in rows.
 export default function Reels({ strip = false }) {
   const [playing, setPlaying] = useState(null);
+  const [reels, setReels] = useState([]);
+
+  useEffect(() => {
+    api.get('/reels').then((res) => setReels(res.data)).catch(() => {});
+  }, []);
+
+  if (strip && reels.length === 0) return null;
+  const allAi = reels.length > 0 && reels.every((r) => r.is_ai);
 
   return (
     <section className="reels">
@@ -50,14 +49,14 @@ export default function Reels({ strip = false }) {
         <p>Tap a reel to play it with sound.</p>
       </div>
       <div className={strip ? 'reel-strip' : 'reel-rows'} {...(strip ? { tabIndex: 0, role: 'group', 'aria-label': 'Reels, scroll sideways for more' } : {})}>
-        {REELS.map((r) => (
-          <Reel key={r.id} reel={r} playing={playing === r.id} onPlay={() => setPlaying(r.id)} onStop={() => setPlaying(null)} />
+        {(strip ? reels.slice(0, ON_HOME) : reels).map((r) => (
+          <Reel key={r.id} reel={r} showAi={!allAi} playing={playing === r.id} onPlay={() => setPlaying(r.id)} onStop={() => setPlaying(null)} />
         ))}
       </div>
       <p className="reels-more">
         {strip ? <Link to="/reels">See all reels</Link> : <Link to="/shop" className="btn btn-solid">Shop the Collection</Link>}
       </p>
-      <p className="reels-note">These reels are made with AI and animation.</p>
+      {allAi && <p className="reels-note">These reels are made with AI and animation.</p>}
     </section>
   );
 }
