@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
-import { money } from '../../format';
+import { money, photoOf } from '../../format';
 import { shrinkPhoto } from '../../photo';
 import api from '../../api';
 
@@ -189,7 +189,7 @@ export default function AdminProducts() {
       <div className="product-list">
         {shown.map((p) => (
           <article key={p.id} className={`card product-row ${p.is_active ? '' : 'is-hidden'}`}>
-            <img src={p.image_url || '/images/bottle.jpg'} alt="" />
+            <img src={photoOf(p)} alt="" />
             <div className="product-row-main">
               <h3>{p.name}</h3>
               <small>{p.category_name} · {money(p.price_per_ml)} per ml</small>

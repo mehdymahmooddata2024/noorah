@@ -20,3 +20,9 @@ export function bestSize(sizes = []) {
   const usual = sizes.find((s) => s.is_default) || sizes[0];
   return usual?.sold_out ? sizes.find((s) => !s.sold_out) || usual : usual;
 }
+
+// The picture to show for a perfume: its own photo from the admin panel first, then a bottle
+// with its name on the label, and for the others the same bottle with no name on it.
+const NAMED_BOTTLES = ['shahi-oud', 'musk-al-kaaba', 'white-oudh'];
+export const photoOf = (product) =>
+  product.image_url || `/images/oils/${NAMED_BOTTLES.includes(product.slug) ? product.slug : 'bottle'}.jpg`;

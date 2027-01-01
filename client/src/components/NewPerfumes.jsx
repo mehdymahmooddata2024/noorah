@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
-import { bestSize, money } from '../format';
+import { bestSize, money, photoOf } from '../format';
 
 // Shows the Perfume Sprays on sale. Prices, photos and text come from the admin panel.
 export default function NewPerfumes() {
@@ -36,7 +36,7 @@ export default function NewPerfumes() {
           return (
             <article key={p.id} className="card soon-card">
               <Link to={`/shop/${p.slug}`} className="soon-photo">
-                <img src={p.image_url || '/images/bottle.jpg'} alt={`Noorah ${p.name} bottle`} width="800" height="960" loading="lazy" />
+                <img src={photoOf(p)} alt={`Noorah ${p.name} bottle`} width="800" height="960" loading="lazy" />
               </Link>
               <div className="soon-body">
                 <h3><Link to={`/shop/${p.slug}`}>{p.name}</Link></h3>

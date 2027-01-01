@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
-import { bestSize } from '../format';
+import { bestSize, photoOf } from '../format';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -64,7 +64,7 @@ export default function ProductDetail() {
     <div className="page container">
       <div className="product-detail">
         <div className="art-panel">
-          <img src={product.image_url || '/images/bottle.jpg'} alt={`Noorah ${product.name} bottle`} className={`bottle-photo-lg ${product.image_url ? 'own-photo' : ''}`} />
+          <img src={photoOf(product)} alt={`Noorah ${product.name} bottle`} className={`bottle-photo-lg ${product.image_url ? 'own-photo' : ''}`} />
         </div>
         <div>
           <span className="eyebrow">{product.category_name}</span>
