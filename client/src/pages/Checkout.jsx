@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
-import { deliveryFee as feeFor } from '../format';
+import { deliveryFee as feeFor, money } from '../format';
 
 const PAYMENT_METHODS = [
   { id: 'cod', title: 'Cash on Delivery', desc: 'Pay when your order arrives.' },
@@ -70,52 +70,54 @@ export default function Checkout() {
 
           <div className="form-grid">
             <div className="field">
-              <label>Full Name</label>
-              <input required value={form.customer_name} onChange={(e) => update('customer_name', e.target.value)} />
+              <label htmlFor="customer_name">Full Name</label>
+              <input id="customer_name" autoComplete="name" required value={form.customer_name} onChange={(e) => update('customer_name', e.target.value)} />
             </div>
             <div className="field">
-              <label>Phone Number</label>
-              <input required value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="01XXXXXXXXX" />
+              <label htmlFor="phone">Phone Number</label>
+              <input id="phone" type="tel" inputMode="tel" autoComplete="tel" required value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="01XXXXXXXXX" />
             </div>
           </div>
 
           <div className="form-grid">
             <div className="field">
-              <label>Email (optional)</label>
-              <input type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />
+              <label htmlFor="email">Email (optional)</label>
+              <input id="email" autoComplete="email" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />
             </div>
             <div className="field">
-              <label>City</label>
-              <input required value={form.city} onChange={(e) => update('city', e.target.value)} />
+              <label htmlFor="city">City</label>
+              <input id="city" autoComplete="address-level2" required value={form.city} onChange={(e) => update('city', e.target.value)} />
             </div>
           </div>
 
           <div className="field">
-            <label>Full Address</label>
-            <textarea required rows={3} value={form.address} onChange={(e) => update('address', e.target.value)} />
+            <label htmlFor="address">Full Address</label>
+            <textarea id="address" autoComplete="street-address" required rows={3} value={form.address} onChange={(e) => update('address', e.target.value)} />
           </div>
 
           <h3 style={{ marginTop: 10 }}>Payment Method</h3>
           <div className="payment-options">
             {PAYMENT_METHODS.filter((pm) => pm.id === 'cod' || settings[pm.id]).map((pm) => (
-              <div
+              <button
+                type="button"
+                aria-pressed={form.payment_method === pm.id}
                 key={pm.id}
                 className={`payment-option ${form.payment_method === pm.id ? 'selected' : ''}`}
                 onClick={() => update('payment_method', pm.id)}
               >
                 <strong>{pm.title}</strong>
                 <span>{pm.desc}</span>
-              </div>
+              </button>
             ))}
           </div>
 
           {form.payment_method !== 'cod' && (
             <div className="field">
               <p className="pay-to">
-                Send <strong>৳{total}</strong> to our {form.payment_method === 'bkash' ? 'bKash' : 'Nagad'} number <strong>{settings[form.payment_method]}</strong>, then enter the transaction ID.
+                Send <strong>{money(total)}</strong> to our {form.payment_method === 'bkash' ? 'bKash' : 'Nagad'} number <strong>{settings[form.payment_method]}</strong>, then enter the transaction ID.
               </p>
-              <label>Transaction ID</label>
-              <input
+              <label htmlFor="payment_reference">Transaction ID</label>
+              <input id="payment_reference" autoCapitalize="characters"
                 required
                 value={form.payment_reference}
                 onChange={(e) => update('payment_reference', e.target.value)}
@@ -125,26 +127,26 @@ export default function Checkout() {
           )}
 
           <div className="field">
-            <label>Order Notes (optional)</label>
-            <textarea rows={2} value={form.customer_notes} onChange={(e) => update('customer_notes', e.target.value)} />
+            <label htmlFor="customer_notes">Order Notes (optional)</label>
+            <textarea id="customer_notes" rows={2} value={form.customer_notes} onChange={(e) => update('customer_notes', e.target.value)} />
           </div>
 
           <button className="btn btn-solid" type="submit" disabled={submitting} style={{ width: '100%' }}>
-            {submitting ? 'Placing order…' : `Place Order — ৳${total}`}
+            {submitting ? 'Placing order…' : `Place Order — ${money(total)}`}
           </button>
         </form>
 
-        <div className="card" style={{ padding: 28 }}>
+        <div className="card order-summary">
           <h3>Order Summary</h3>
           {items.map((item) => (
             <div key={item.size_id} className="summary-row">
               <span>{item.product_name} ({item.ml}ml) × {item.quantity}</span>
-              <span>৳{item.unit_price * item.quantity}</span>
+              <span>{money(item.unit_price * item.quantity)}</span>
             </div>
           ))}
-          <div className="summary-row"><span>Subtotal</span><span>৳{subtotal}</span></div>
-          <div className="summary-row"><span>Delivery</span><span>{deliveryFee === 0 ? 'Free' : `৳${deliveryFee}`}</span></div>
-          <div className="summary-row total"><span>Total</span><span>৳{total}</span></div>
+          <div className="summary-row"><span>Subtotal</span><span>{money(subtotal)}</span></div>
+          <div className="summary-row"><span>Delivery</span><span>{deliveryFee === 0 ? 'Free' : money(deliveryFee)}</span></div>
+          <div className="summary-row total"><span>Total</span><span>{money(total)}</span></div>
         </div>
       </div>
     </div>

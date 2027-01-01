@@ -25,10 +25,11 @@ export default function Navbar() {
         </ul>
 
         <div className="nav-right">
+          <span id="music-slot" />
           <NavLink to="/cart" className="cart-pill">
             Cart{totalCount > 0 && <span className="count" key={totalCount}>{totalCount}</span>}
           </NavLink>
-          <button className="nav-toggle" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
+          <button className="nav-toggle" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu" aria-expanded={open}>
             ☰
           </button>
         </div>

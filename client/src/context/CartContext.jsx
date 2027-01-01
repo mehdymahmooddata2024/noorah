@@ -14,17 +14,19 @@ function loadCart() {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(loadCart);
+  const [lastAdded, setLastAdded] = useState(null);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
   function addItem(newItem) {
+    setLastAdded({ name: newItem.product_name, ml: newItem.ml, at: Date.now() });
     setItems((prev) => {
       const existing = prev.find((i) => i.size_id === newItem.size_id);
       if (existing) {
         return prev.map((i) =>
-          i.size_id === newItem.size_id ? { ...i, quantity: i.quantity + newItem.quantity } : i
+          i.size_id === newItem.size_id ? { ...i, ...newItem, quantity: Math.min(50, i.quantity + newItem.quantity) } : i
         );
       }
       return [...prev, newItem];
@@ -53,7 +55,7 @@ export function CartProvider({ children }) {
 
   const totalCount = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items]);
 
-  const value = { items, addItem, updateQuantity, removeItem, clearCart, subtotal, totalCount };
+  const value = { items, lastAdded, addItem, updateQuantity, removeItem, clearCart, subtotal, totalCount };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

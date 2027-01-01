@@ -1,6 +1,9 @@
-import { Routes, Route } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import MobileBar from './components/MobileBar';
+import Added from './components/Added';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Home from './pages/Home';
@@ -30,6 +33,16 @@ import AdminMessages from './pages/admin/AdminMessages';
 import AdminSettings from './pages/admin/AdminSettings';
 import { useSettings } from './context/SettingsContext';
 
+// A new page opens at its top. Going back keeps the browser's own place in the list.
+function PageTop() {
+  const { pathname } = useLocation();
+  const how = useNavigationType();
+  useLayoutEffect(() => {
+    if (how !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, how]);
+  return null;
+}
+
 function StoreLayout({ children }) {
   const { settings } = useSettings();
   return (
@@ -38,6 +51,8 @@ function StoreLayout({ children }) {
       <Navbar />
       {children}
       <Footer />
+      <MobileBar />
+      <Added />
     </>
   );
 }
@@ -45,6 +60,7 @@ function StoreLayout({ children }) {
 export default function App() {
   return (
     <>
+    <PageTop />
     <Music />
     <Effects />
     <Routes>

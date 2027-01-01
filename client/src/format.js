@@ -26,3 +26,8 @@ export function bestSize(sizes = []) {
 const NAMED_BOTTLES = ['shahi-oud', 'musk-al-kaaba', 'white-oudh'];
 export const photoOf = (product) =>
   product.image_url || `/images/oils/${NAMED_BOTTLES.includes(product.slug) ? product.slug : 'bottle'}.jpg`;
+
+export const cartItem = (product, size, quantity = 1) => ({
+  product_id: product.id, size_id: size.id, product_name: product.name, ml: size.ml,
+  label: size.label, unit_price: Number(size.price), quantity, image: photoOf(product), slug: product.slug
+});

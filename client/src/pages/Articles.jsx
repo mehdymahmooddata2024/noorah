@@ -4,7 +4,7 @@ import { useArticles } from '../articles';
 export default function Articles() {
   const articles = useArticles();
   return (
-    <div className="page container">
+    <div className="page container articles-page">
       <div className="section-head">
         <span className="eyebrow">Articles</span>
         <h2>The Perfume Guide</h2>

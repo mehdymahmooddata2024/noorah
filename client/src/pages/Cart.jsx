@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
+import FreeDelivery from '../components/FreeDelivery';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
-import { deliveryFee as feeFor } from '../format';
+import { deliveryFee as feeFor, money } from '../format';
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, subtotal } = useCart();
@@ -26,49 +27,34 @@ export default function Cart() {
         <h2>Your Selection</h2>
       </div>
 
-      <table className="cart-table">
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Size</th>
-            <th>Unit Price</th>
-            <th>Qty</th>
-            <th>Total</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className="cart-layout">
+        <ul className="cart-list">
           {items.map((item) => (
-            <tr key={item.size_id}>
-              <td>{item.product_name}</td>
-              <td>{item.ml}ml</td>
-              <td>৳{item.unit_price}</td>
-              <td>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button className="qty-btn" onClick={() => updateQuantity(item.size_id, item.quantity - 1)}>−</button>
-                  <span>{item.quantity}</span>
-                  <button className="qty-btn" onClick={() => updateQuantity(item.size_id, item.quantity + 1)}>+</button>
-                </div>
-              </td>
-              <td>৳{item.unit_price * item.quantity}</td>
-              <td>
-                <button className="btn btn-ghost btn-small" onClick={() => removeItem(item.size_id)}>Remove</button>
-              </td>
-            </tr>
+            <li key={item.size_id} className="card cart-item">
+              <img src={item.image || '/images/oils/bottle.jpg'} alt="" />
+              <div className="cart-name">
+                <strong>{item.slug ? <Link to={`/shop/${item.slug}`}>{item.product_name}</Link> : item.product_name}</strong>
+                <span>{item.ml}ml · {money(item.unit_price)}</span>
+              </div>
+              <strong className="cart-price">{money(item.unit_price * item.quantity)}</strong>
+              <div className="cart-qty">
+                <button type="button" className="qty-btn" aria-label={`One less ${item.product_name}`} disabled={item.quantity <= 1} onClick={() => updateQuantity(item.size_id, item.quantity - 1)}>−</button>
+                <span>{item.quantity}</span>
+                <button type="button" className="qty-btn" aria-label={`One more ${item.product_name}`} onClick={() => updateQuantity(item.size_id, item.quantity + 1)}>+</button>
+              </div>
+              <button type="button" className="cart-remove" aria-label={`Remove ${item.product_name}`} onClick={() => removeItem(item.size_id)}>Remove</button>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
 
-      <div style={{ maxWidth: 360, marginLeft: 'auto', marginTop: 32 }}>
-        <div className="summary-row"><span>Subtotal</span><span>৳{subtotal}</span></div>
-        <div className="summary-row">
-          <span>Delivery</span>
-          <span>{deliveryFee === 0 ? 'Free' : `৳${deliveryFee}`}</span>
+        <div className="card cart-summary">
+          <FreeDelivery subtotal={subtotal} />
+          <div className="summary-row"><span>Subtotal</span><span>{money(subtotal)}</span></div>
+          <div className="summary-row"><span>Delivery</span><span>{deliveryFee === 0 ? 'Free' : money(deliveryFee)}</span></div>
+          <div className="summary-row total"><span>Total</span><span>{money(total)}</span></div>
+          <Link to="/checkout" className="btn btn-solid" style={{ width: '100%', marginTop: 18 }}>Proceed to Checkout</Link>
+          <p className="cart-more"><Link to="/shop">Keep shopping</Link></p>
         </div>
-        <div className="summary-row total"><span>Total</span><span>৳{total}</span></div>
-        <Link to="/checkout" className="btn btn-solid" style={{ width: '100%', marginTop: 18 }}>
-          Proceed to Checkout
-        </Link>
       </div>
     </div>
   );

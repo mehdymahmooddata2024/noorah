@@ -2,26 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { useCart } from '../context/CartContext';
-import { bestSize, money, photoOf } from '../format';
+import { bestSize, cartItem, money, photoOf } from '../format';
 
 // Shows the Perfume Sprays on sale. Prices, photos and text come from the admin panel.
 export default function NewPerfumes() {
   const { addItem } = useCart();
   const [perfumes, setPerfumes] = useState([]);
-  const [added, setAdded] = useState(null);
 
   useEffect(() => {
     api.get('/products', { params: { category: 'perfume-sprays' } }).then((res) => setPerfumes(res.data)).catch(() => {});
   }, []);
 
   if (perfumes.length === 0) return null;
-
-  function add(p, size) {
-    addItem({
-      product_id: p.id, size_id: size.id, product_name: p.name, ml: size.ml, label: size.label, unit_price: Number(size.price), quantity: 1
-    });
-    setAdded(p.id);
-  }
 
   return (
     <section id="new-perfumes">
@@ -47,8 +39,7 @@ export default function NewPerfumes() {
                 {size && (
                   <div className="soon-buy">
                     <strong>{money(size.price)} <small>/ {size.ml}ml</small></strong>
-                    <button className="btn btn-solid btn-small" disabled={size.sold_out} onClick={() => add(p, size)}>{size.sold_out ? 'Sold out' : 'Add to Cart'}</button>
-                    <span role="status">{added === p.id && <Link to="/cart">Added. View cart</Link>}</span>
+                    <button className="btn btn-solid btn-small" disabled={size.sold_out} onClick={() => addItem(cartItem(p, size))}>{size.sold_out ? 'Sold out' : 'Add to Cart'}</button>
                     <Link to={`/shop/${p.slug}`}>More sizes</Link>
                   </div>
                 )}

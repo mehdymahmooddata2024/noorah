@@ -7,6 +7,8 @@ import PotionFinder from '../components/PotionFinder';
 import Reels from '../components/Reels';
 import ArticleCard from '../components/ArticleCard';
 import { useArticles } from '../articles';
+import { useSettings } from '../context/SettingsContext';
+import { money, photoOf } from '../format';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -18,6 +20,7 @@ export default function Home() {
   }, []);
 
   const articles = useArticles();
+  const { settings } = useSettings();
   const featured = products.filter((p) => p.is_featured).slice(0, 4);
 
   return (
@@ -44,6 +47,7 @@ export default function Home() {
 
       <section className="trust-strip container">
         <div className="trust-item">Cash on delivery, nationwide</div>
+        {settings.free_delivery_over > 0 && <div className="trust-item">Free delivery from {money(settings.free_delivery_over)}</div>}
         <div className="trust-item">Fresh-bottled to order</div>
         <div className="trust-item">Original blends — no clone names</div>
         <div className="trust-item">Dated &amp; batch-labelled bottles</div>
@@ -55,6 +59,20 @@ export default function Home() {
 
       <PotionFinder products={products} />
 
+      {featured.length > 0 && (
+        <section className="page container" style={{ paddingBottom: 0 }}>
+          <div className="section-head">
+            <span className="eyebrow">Best Loved</span>
+            <h2>Featured Blends</h2>
+          </div>
+          <div className="grid product-grid">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="page container" style={{ paddingBottom: 0 }}>
         <Reels strip />
       </div>
@@ -62,17 +80,23 @@ export default function Home() {
       <section className="page container">
         <div className="section-head">
           <span className="eyebrow">Explore</span>
-          <h2>Three Collections</h2>
-          <p>Each bottle is priced per millilitre so you can start small or go all in.</p>
+          <h2>Our Collections</h2>
+          <p>Start small or go all in.</p>
         </div>
-        <div className="grid">
-          {categories.map((c) => (
-            <Link key={c.id} to={`/shop?category=${c.slug}`} className="card" style={{ padding: '32px 24px' }}>
-              <span className="eyebrow">{c.name}</span>
-              <h3 style={{ marginTop: 10 }}>{c.name}</h3>
-              <p>{c.description}</p>
-            </Link>
-          ))}
+        <div className="collection-grid">
+          {categories.map((c) => {
+            const own = products.filter((p) => p.category_name === c.name);
+            const face = own.find((p) => !photoOf(p).endsWith('/bottle.jpg')) || own[0];
+            return (
+              <Link key={c.id} to={`/shop?category=${c.slug}`} className="card collection">
+                {face && <img src={photoOf(face)} alt="" loading="lazy" />}
+                <div>
+                  <h3>{c.name}</h3>
+                  <p>{c.description}</p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -100,20 +124,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {featured.length > 0 && (
-        <section className="page container" style={{ paddingTop: 0 }}>
-          <div className="section-head">
-            <span className="eyebrow">Best Loved</span>
-            <h2>Featured Blends</h2>
-          </div>
-          <div className="grid">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="page container" style={{ paddingTop: 0 }}>
         <div className="section-head">

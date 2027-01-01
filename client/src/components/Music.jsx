@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 
 const SRC = '/audio/noorah-theme.mp3';
@@ -18,7 +19,13 @@ export default function Music() {
   const audio = useRef(null);
   const [on, setOn] = useState(() => read(OFF) !== 'yes');
   const [playing, setPlaying] = useState(false);
-  const inAdmin = useLocation().pathname.startsWith('/admin');
+  const [slot, setSlot] = useState(null);
+  const { pathname } = useLocation();
+  const inAdmin = pathname.startsWith('/admin');
+
+  // The button lives in the page header, where it never covers the shop
+  useLayoutEffect(() => setSlot(document.getElementById('music-slot')), [pathname]);
+
   const want = on && !inAdmin;
 
   function play(a) {
@@ -68,10 +75,11 @@ export default function Music() {
   return (
     <>
       <audio ref={audio} src={SRC} loop preload="auto" onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      {!inAdmin && (
-        <button type="button" className={`music-btn ${playing ? 'is-playing' : ''}`} onClick={toggle}>
-          <span aria-hidden="true">♪</span> {playing ? 'Music on' : 'Play music'}
-        </button>
+      {!inAdmin && slot && createPortal(
+        <button type="button" className={`music-btn ${playing ? 'is-playing' : ''}`} onClick={toggle} title={playing ? 'Music on' : 'Play music'} aria-label={playing ? 'Turn music off' : 'Play music'}>
+          <span aria-hidden="true">♪</span>
+        </button>,
+        slot
       )}
     </>
   );
