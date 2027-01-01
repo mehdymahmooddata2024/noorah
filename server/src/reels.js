@@ -13,14 +13,27 @@ const FIRST_REELS = [
   ['signature-cartoon', 'Wear your signature', 0]
 ];
 
-// Runs once ever, so a reel deleted in the admin panel stays deleted
-async function addFirstReels() {
-  const [first] = await pool.query("INSERT IGNORE INTO settings (name, value) VALUES ('first_reels_added', 'yes')");
-  if (first.affectedRows === 0) return;
+// Added on 1 January 2027, shown before the first ones
+const NEW_REELS = [
+  ['four-sprays', 'Four new scents', 1],
+  ['golden-hour', 'Golden hour', 0],
+  ['mythical-elixir', 'The mythical elixir', 1]
+];
+
+// Each set is added once ever, so a reel deleted in the admin panel stays deleted
+async function addOnce(name, reels, firstPlace) {
+  const [added] = await pool.query("INSERT IGNORE INTO settings (name, value) VALUES (?, 'yes')", [name]);
+  if (added.affectedRows === 0) return;
   await pool.query(
     'INSERT INTO reels (title, video_url, cover_url, is_wide, is_ai, sort_order) VALUES ?',
-    [FIRST_REELS.map(([id, title, wide], i) => [title, `/video/reels/${id}.mp4`, `/video/reels/${id}.jpg`, wide, 1, i + 1])]
+    [reels.map(([id, title, wide], i) => [title, `/video/reels/${id}.mp4`, `/video/reels/${id}.jpg`, wide, 1, firstPlace + i])]
   );
 }
 
-module.exports = { addFirstReels };
+async function addSiteReels() {
+  await addOnce('first_reels_added', FIRST_REELS, 1);
+  const [[{ first }]] = await pool.query('SELECT COALESCE(MIN(sort_order), 1) AS first FROM reels');
+  await addOnce('reels_2027_01_added', NEW_REELS, first - NEW_REELS.length);
+}
+
+module.exports = { addSiteReels };

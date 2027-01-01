@@ -1,6 +1,6 @@
 const pool = require('./db');
 const { addFirstSprays } = require('./sprays');
-const { addFirstReels } = require('./reels');
+const { addSiteReels } = require('./reels');
 
 // Adds what newer versions need to an existing database. Safe to run on every start.
 async function addColumn(table, column, type) {
@@ -53,7 +53,7 @@ async function migrate() {
     sort_order INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   ) CHARACTER SET utf8mb4`);
-  await addFirstReels();
+  await addSiteReels();
   await addFirstSprays();
 }
 
