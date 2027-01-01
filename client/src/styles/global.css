@@ -783,3 +783,15 @@ table.admin-table tr:last-child td { border-bottom: 0; }
 .music-btn.is-playing { color: var(--accent); }
 .music-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media print { .music-btn { display: none; } }
+
+/* Welcome screen: the tap on Enter also lets the browser play the music */
+.welcome { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; background: linear-gradient(160deg, #2a5292, var(--navy)); cursor: pointer; animation: welcome-in 0.4s ease; }
+.welcome img { mix-blend-mode: screen; object-fit: contain; }
+.welcome-name { margin: 6px 0 0; color: #fff; font: 600 clamp(2.8rem, 9vw, 4.4rem)/1.1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.08em; }
+.welcome .slogan { margin: 0 0 30px; color: var(--accent); font-size: clamp(1.5rem, 5vw, 2.1rem); }
+.welcome-enter { min-width: 190px; border: none; background: #fff; color: var(--navy); }
+.welcome-enter:hover { background: var(--accent); color: var(--navy); }
+.welcome-quiet { margin-top: 14px; padding: 10px; border: 0; background: none; color: #e3ebf7; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+.welcome button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@keyframes welcome-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .welcome { animation: none; } }
