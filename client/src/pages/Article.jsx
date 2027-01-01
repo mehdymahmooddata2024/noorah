@@ -4,6 +4,7 @@ import api from '../api';
 import { useArticles } from '../articles';
 import ArticleCard from '../components/ArticleCard';
 import ProductCard from '../components/ProductCard';
+import Segments from '../components/Segments';
 import NotFound from './NotFound';
 
 export default function Article() {
@@ -46,7 +47,9 @@ export default function Article() {
       {shown.length > 0 && (
         <section className="article-after">
           <h2>Perfumes to try</h2>
-          <div className="article-products">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <Segments items={shown}>
+            {(own) => <div className="article-products">{own.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
+          </Segments>
         </section>
       )}
       <section className="article-after">

@@ -40,7 +40,7 @@ router.get('/', asyncHandler(async (req, res) => {
   const { category } = req.query;
   const params = [];
   let sql = `
-    SELECT p.*, c.slug AS category_slug, c.name AS category_name
+    SELECT p.*, c.slug AS category_slug, c.name AS category_name, c.is_spray
     FROM products p
     JOIN categories c ON c.id = p.category_id
     WHERE p.is_active = 1
@@ -72,7 +72,7 @@ router.get('/', asyncHandler(async (req, res) => {
 // Admin: list all products including inactive ones
 router.get('/admin/all', requireAdmin, asyncHandler(async (req, res) => {
   const [products] = await pool.query(
-    `SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id ORDER BY c.sort_order ASC, p.name ASC`
+    `SELECT p.*, c.name AS category_name, c.is_spray FROM products p JOIN categories c ON c.id = p.category_id ORDER BY c.sort_order ASC, p.name ASC`
   );
   const [sizes] = await pool.query('SELECT * FROM product_sizes ORDER BY ml ASC');
   res.json(products.map((p) => ({ ...p, sizes: sizes.filter((s) => s.product_id === p.id) })));
@@ -81,7 +81,7 @@ router.get('/admin/all', requireAdmin, asyncHandler(async (req, res) => {
 // Public: single product by slug, with sizes
 router.get('/:slug', asyncHandler(async (req, res) => {
   const [rows] = await pool.query(
-    `SELECT p.*, c.slug AS category_slug, c.name AS category_name
+    `SELECT p.*, c.slug AS category_slug, c.name AS category_name, c.is_spray
      FROM products p JOIN categories c ON c.id = p.category_id
      WHERE p.slug = ? AND p.is_active = 1`,
     [req.params.slug]
@@ -117,10 +117,10 @@ router.post('/', requireAdmin, asyncHandler(async (req, res) => {
   );
 
   const productId = result.insertId;
-  const [[category]] = await pool.query('SELECT slug FROM categories WHERE id = ?', [category_id]);
+  const [[category]] = await pool.query('SELECT is_spray FROM categories WHERE id = ?', [category_id]);
   const sizeList = Array.isArray(sizes) && sizes.length > 0
     ? sizes
-    : category.slug === 'perfume-sprays' ? spraySizes(price_per_ml) : [
+    : category.is_spray ? spraySizes(price_per_ml) : [
         { ml: 3, label: '3ml · Traveler', price: Math.round(price_per_ml * 3) },
         { ml: 6, label: '6ml · Signature', price: Math.round(price_per_ml * 6), is_default: true },
         { ml: 12, label: '12ml · Collector', price: Math.round(price_per_ml * 12 * 0.92) }
@@ -143,6 +143,12 @@ router.put('/:id', requireAdmin, asyncHandler(async (req, res) => {
 
   const [existingRows] = await pool.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
   if (existingRows.length === 0) return res.status(404).json({ error: 'Product not found.' });
+
+  // Attar and sprays come in different sizes, so one can't be turned into the other
+  if (category_id && Number(category_id) !== existingRows[0].category_id) {
+    const [types] = await pool.query('SELECT DISTINCT is_spray FROM categories WHERE id IN (?, ?)', [category_id, existingRows[0].category_id]);
+    if (types.length > 1) return res.status(400).json({ error: 'Attar and sprays are kept apart. To sell this as the other kind, add it as a new product.' });
+  }
 
   await pool.query(
     `UPDATE products SET

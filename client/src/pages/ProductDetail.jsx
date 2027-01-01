@@ -62,9 +62,9 @@ export default function ProductDetail() {
     navigate('/checkout');
   }
 
-  // Same collection first, then the rest; only what can be bought
+  // Attar with attar, sprays with sprays. Same collection first; only what can be bought
   const more = others
-    .filter((p) => p.slug !== product.slug && !(p.sizes?.length > 0 && p.sizes.every((s) => s.sold_out)))
+    .filter((p) => p.slug !== product.slug && Boolean(p.is_spray) === Boolean(product.is_spray) && !(p.sizes?.length > 0 && p.sizes.every((s) => s.sold_out)))
     .sort((a, b) => (b.category_name === product.category_name) - (a.category_name === product.category_name))
     .slice(0, 4);
   const question = `Hello Noorah, I want to order ${product.name}${selectedSize ? ` ${selectedSize.ml}ml` : ''} × ${quantity}.`;
@@ -134,7 +134,7 @@ export default function ProductDetail() {
 
       {more.length > 0 && (
         <section className="also">
-          <h2>You May Also Like</h2>
+          <h2>{product.is_spray ? 'More Perfume Sprays' : 'More Attars'}</h2>
           <div className="grid product-grid">{more.map((p) => <ProductCard key={p.id} product={p} />)}</div>
         </section>
       )}

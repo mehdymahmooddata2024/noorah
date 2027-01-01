@@ -10,7 +10,7 @@ export default function NewPerfumes() {
   const [perfumes, setPerfumes] = useState([]);
 
   useEffect(() => {
-    api.get('/products', { params: { category: 'perfume-sprays' } }).then((res) => setPerfumes(res.data)).catch(() => {});
+    api.get('/products').then((res) => setPerfumes(res.data.filter((p) => p.is_spray))).catch(() => {});
   }, []);
 
   if (perfumes.length === 0) return null;

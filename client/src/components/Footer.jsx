@@ -18,8 +18,8 @@ export default function Footer() {
           <div>
             <h4>Shop</h4>
             <ul>
-              <li><a href="/shop">All Collections</a></li>
               <li><a href="/shop?category=perfume-sprays">Perfume Sprays</a></li>
+              <li><a href="/shop?category=attar">All Attar</a></li>
               <li><a href="/shop?category=signature-ouds">Signature Ouds</a></li>
               <li><a href="/shop?category=arabian-classics">Arabian Classics</a></li>
               <li><a href="/shop?category=bold-modern">Bold &amp; Modern</a></li>

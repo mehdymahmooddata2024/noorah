@@ -55,7 +55,7 @@ export default function StockMove({ kind, rows, saving, onSave, onClose }) {
                   <select id={`move-size-${l.key}`} required value={l.size_id} onChange={(e) => change(l.key, { size_id: e.target.value })}>
                     <option value="">Choose a perfume and size</option>
                     {groups.map((g) => (
-                      <optgroup key={g} label={g}>
+                      <optgroup key={g} label={choices.find((r) => r.category_name === g).is_spray ? g : `Attar: ${g}`}>
                         {choices.filter((r) => r.category_name === g).map((r) => (
                           <option key={r.id} value={r.id} disabled={lines.some((o) => o.key !== l.key && Number(o.size_id) === r.id)}>
                             {r.name} {r.ml}ml ({r.stock === null ? 'not counted' : `${r.stock} in stock`})

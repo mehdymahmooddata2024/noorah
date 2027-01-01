@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api';
 import ProductCard from '../components/ProductCard';
+import Segments from '../components/Segments';
 import { bestSize } from '../format';
 
 const price = (p) => Number(bestSize(p.sizes)?.price ?? p.price_per_ml);
@@ -20,22 +21,24 @@ export default function Shop() {
   }, []);
 
   useEffect(() => {
-    let current = true;
-    setLoading(true);
-    const params = activeCategory !== 'all' ? { category: activeCategory } : {};
-    api.get('/products', { params })
-      .then((res) => { if (current) setProducts(res.data); })
-      .catch(() => { if (current) setProducts([]); })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
-  }, [activeCategory]);
+    api.get('/products').then((res) => setProducts(res.data)).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+
+  // Sprays first, then attar with its own collections
+  const tabs = [
+    { slug: 'all', name: 'All' },
+    ...categories.filter((c) => c.is_spray),
+    { slug: 'attar', name: 'All Attar' },
+    ...categories.filter((c) => !c.is_spray)
+  ];
+  const inTab = (p) => activeCategory === 'all' || (activeCategory === 'attar' ? !p.is_spray : p.category_slug === activeCategory);
 
   function selectCategory(slug) {
     setSearchParams(slug === 'all' ? {} : { category: slug }, { preventScrollReset: true });
   }
 
   const words = search.trim().toLowerCase().split(/\s+/);
-  const shown = products.filter((p) => words.every((w) => `${p.name} ${p.notes} ${p.category_name}`.toLowerCase().includes(w)));
+  const shown = products.filter((p) => inTab(p) && words.every((w) => `${p.name} ${p.notes} ${p.category_name}`.toLowerCase().includes(w)));
   if (sort) shown.sort((a, b) => (sort === 'low' ? price(a) - price(b) : price(b) - price(a)));
 
   return (
@@ -43,7 +46,7 @@ export default function Shop() {
       <div className="section-head">
         <span className="eyebrow">Shop</span>
         <h2>The Noorah Collection</h2>
-        <p>Oils come in 3ml, 6ml and 12ml, sprays in 30ml, 50ml and 100ml.</p>
+        <p>Attar comes in 3ml, 6ml and 12ml, sprays in 30ml, 50ml and 100ml.</p>
       </div>
 
       <div className="shop-tools">
@@ -56,7 +59,7 @@ export default function Shop() {
       </div>
 
       <div className="category-tabs">
-        {[{ slug: 'all', name: 'All' }, ...categories].map((c) => (
+        {tabs.map((c) => (
           <button key={c.slug} type="button" aria-pressed={activeCategory === c.slug} className={activeCategory === c.slug ? 'active' : ''} onClick={() => selectCategory(c.slug)}>
             {c.name}
           </button>
@@ -68,9 +71,9 @@ export default function Shop() {
       ) : shown.length === 0 ? (
         <div className="empty-state">{search ? `Nothing found for “${search}”. Try a note like oud, rose or citrus.` : 'No products found in this collection yet.'}</div>
       ) : (
-        <div className="grid product-grid">
-          {shown.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
+        <Segments items={shown}>
+          {(own) => <div className="grid product-grid">{own.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
+        </Segments>
       )}
     </div>
   );

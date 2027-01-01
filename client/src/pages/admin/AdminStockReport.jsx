@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '../../components/AdminLayout';
 import { dateTime, money } from '../../format';
@@ -49,8 +49,8 @@ export default function AdminStockReport() {
   const file = `${range.from}-to-${range.to}`;
 
   function exportReport() {
-    downloadCsv(`noorah-stock-report-${file}.csv`, ['Perfume', 'Category', 'Size (ml)', ...COLUMNS.map(([, l]) => l), 'Price (BDT)', 'Closing value (BDT)'],
-      report.rows.map((r) => [r.name, r.category_name, r.ml, ...COLUMNS.map(([k]) => r[k]), r.price, r.closing * r.price]));
+    downloadCsv(`noorah-stock-report-${file}.csv`, ['Type', 'Perfume', 'Category', 'Size (ml)', ...COLUMNS.map(([, l]) => l), 'Price (BDT)', 'Closing value (BDT)'],
+      report.rows.map((r) => [r.is_spray ? 'Spray' : 'Attar', r.name, r.category_name, r.ml, ...COLUMNS.map(([k]) => r[k]), r.price, r.closing * r.price]));
   }
   function exportMoves() {
     downloadCsv(`noorah-stock-changes-${file}.csv`, ['Date', 'Perfume', 'Size (ml)', 'What happened', 'Note', 'In', 'Out', 'Left'],
@@ -100,12 +100,15 @@ export default function AdminStockReport() {
               <table className="admin-table report-table">
                 <thead><tr><th>Perfume</th>{COLUMNS.map(([k, l]) => <th key={k}>{l}</th>)}<th>Value</th></tr></thead>
                 <tbody>
-                  {report.rows.map((r) => (
-                    <tr key={r.size_id}>
+                  {report.rows.map((r, i) => (
+                    <Fragment key={r.size_id}>
+                    {(i === 0 || Boolean(report.rows[i - 1].is_spray) !== Boolean(r.is_spray)) && <tr className="segment-row"><th colSpan={COLUMNS.length + 2} scope="rowgroup">{r.is_spray ? 'Perfume Sprays' : 'Attar'}</th></tr>}
+                    <tr>
                       <td><strong>{r.name} {r.ml}ml</strong><small>{r.category_name}</small></td>
                       {COLUMNS.map(([k]) => <td key={k}>{k === 'corrected' ? signed(r[k]) : r[k]}</td>)}
                       <td>{money(r.closing * r.price)}</td>
                     </tr>
+                    </Fragment>
                   ))}
                 </tbody>
                 <tfoot><tr><td>Total</td>{COLUMNS.map(([k]) => <td key={k}>{k === 'corrected' ? signed(sum(k)) : sum(k)}</td>)}<td>{money(value)}</td></tr></tfoot>

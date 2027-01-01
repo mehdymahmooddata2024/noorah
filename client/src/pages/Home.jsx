@@ -22,7 +22,7 @@ export default function Home() {
   const articles = useArticles();
   const { settings } = useSettings();
   // The sprays have their own section at the top, so they aren't repeated here
-  const featured = products.filter((p) => p.is_featured && p.category_slug !== 'perfume-sprays').slice(0, 10);
+  const featured = products.filter((p) => p.is_featured && !p.is_spray).slice(0, 10);
 
   return (
     <div>
@@ -82,11 +82,11 @@ export default function Home() {
       <section className="page container">
         <div className="section-head">
           <span className="eyebrow">Explore</span>
-          <h2>Our Collections</h2>
+          <h2>Attar Collections</h2>
           <p>Start small or go all in.</p>
         </div>
         <div className="collection-grid">
-          {categories.map((c) => {
+          {categories.filter((c) => !c.is_spray).map((c) => {
             const own = products.filter((p) => p.category_name === c.name);
             const face = own.find((p) => !photoOf(p).endsWith('/bottle.jpg')) || own[0];
             return (

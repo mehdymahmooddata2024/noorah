@@ -19,6 +19,8 @@ async function addColumn(table, column, type) {
 
 async function migrate() {
   await pool.query('CREATE TABLE IF NOT EXISTS settings (name VARCHAR(40) PRIMARY KEY, value VARCHAR(300) NOT NULL)');
+  // 1 = spray, 0 = attar. On the collection, so a perfume always has the type of the collection it is in.
+  await addColumn('categories', 'is_spray', 'TINYINT(1) NOT NULL DEFAULT 0');
   await addColumn('products', 'image_url', 'VARCHAR(200) NULL');
   await addColumn('orders', 'admin_note', 'TEXT NULL');
   await addColumn('product_sizes', 'stock', 'INT NULL');
@@ -57,6 +59,7 @@ async function migrate() {
   await createVisitTables();
   await addSiteReels();
   await addFirstSprays();
+  await pool.query("UPDATE categories SET is_spray = 1 WHERE slug = 'perfume-sprays'");
   await restoreAquaMist();
 }
 

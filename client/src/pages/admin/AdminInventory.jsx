@@ -98,8 +98,8 @@ export default function AdminInventory() {
   }
 
   function exportCsv() {
-    downloadCsv('noorah-stock.csv', ['Product', 'Category', 'Size (ml)', 'Stock', 'Status', 'Price (BDT)', 'Value (BDT)', 'Sold in 30 days', 'Suggested refill'],
-      shown.map((r) => [r.name, r.category_name, r.ml, r.stock ?? '', STATES[state(r)][0], r.price, r.stock === null ? '' : r.stock * r.price, r.sold_30, toBuy(r) || '']));
+    downloadCsv('noorah-stock.csv', ['Type', 'Product', 'Category', 'Size (ml)', 'Stock', 'Status', 'Price (BDT)', 'Value (BDT)', 'Sold in 30 days', 'Suggested refill'],
+      shown.map((r) => [r.is_spray ? 'Spray' : 'Attar', r.name, r.category_name, r.ml, r.stock ?? '', STATES[state(r)][0], r.price, r.stock === null ? '' : r.stock * r.price, r.sold_30, toBuy(r) || '']));
   }
 
   return (
@@ -157,11 +157,12 @@ export default function AdminInventory() {
           <table className="admin-table stock-table">
             <thead><tr><th>Perfume</th><th>Size</th><th>In stock</th><th>Status</th><th>Sold in 30 days</th><th></th></tr></thead>
             <tbody>
-              {shown.map((r) => {
+              {shown.map((r, i) => {
                 const [label, look] = STATES[state(r)];
                 const action = ACTIONS.find((a) => a.id === form.id).action;
                 return (
                   <Fragment key={r.id}>
+                    {(i === 0 || Boolean(shown[i - 1].is_spray) !== Boolean(r.is_spray)) && <tr className="segment-row"><th colSpan={6} scope="rowgroup">{r.is_spray ? 'Perfume Sprays' : 'Attar'}</th></tr>}
                     <tr>
                       <td><strong>{r.name}</strong>{!r.is_active && <small>Hidden from the shop</small>}</td>
                       <td>{r.ml}ml</td>

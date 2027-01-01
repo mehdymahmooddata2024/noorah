@@ -1057,3 +1057,21 @@ button.payment-option { text-align: left; }
   .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .featured-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Attar and sprays, always apart */
+.segment + .segment { margin-top: 52px; padding-top: 40px; border-top: 1px solid var(--border); }
+.segment-title { display: flex; align-items: center; gap: 16px; font-size: 1.8rem; margin: 0 0 22px; }
+.segment-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); }
+.potion .segment-title { color: #fff; }
+.potion .segment + .segment { margin-top: 34px; padding-top: 28px; border-top-color: rgba(255, 255, 255, 0.2); }
+.admin-main .segment-title { font-size: 1.4rem; margin-bottom: 14px; }
+.segment-row th { background: var(--black-soft); color: var(--gold-bright); font-weight: 700; text-align: left !important; }
+.collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .stock-table tr.segment-row { display: block; padding: 0; } .stock-table .segment-row th { display: block; border: 0; } }
+@media (max-width: 600px) {
+  .segment + .segment { margin-top: 32px; padding-top: 26px; }
+  .segment-title { font-size: 1.5rem; margin-bottom: 14px; }
+  .collection-grid { grid-template-columns: minmax(0, 1fr); }
+  .collection { display: grid; grid-template-columns: 104px 1fr; align-items: center; }
+  .collection img { height: 100%; min-height: 104px; }
+}

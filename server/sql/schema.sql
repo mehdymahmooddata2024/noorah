@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS categories (
   slug VARCHAR(60) UNIQUE NOT NULL,
   name VARCHAR(100) NOT NULL,
   description VARCHAR(255),
-  sort_order INT NOT NULL DEFAULT 0
+  sort_order INT NOT NULL DEFAULT 0,
+  is_spray TINYINT(1) NOT NULL DEFAULT 0 -- 1 = spray, 0 = attar (perfume oil); keeps the two apart everywhere
 );
 
 CREATE TABLE IF NOT EXISTS products (

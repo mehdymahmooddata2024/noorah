@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from './ProductCard';
+import Segments from './Segments';
 
 // Each mood is matched against the fragrance notes typed in the admin panel,
 // so new perfumes show up here by themselves.
@@ -19,7 +20,6 @@ function matches(products, mood) {
     .map((product) => ({ product, score: (product.notes || '').split(',').filter((n) => mood.notes.test(n)).length }))
     .filter((m) => m.score > 0 && !soldOut(m.product))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
     .map((m) => m.product);
 }
 
@@ -46,9 +46,9 @@ export default function PotionFinder({ products }) {
           ))}
         </div>
         <p className="potion-line" role="status">{found.length > 0 ? mood.line : 'Nothing in stock for this mood right now.'}</p>
-        <div className="potion-grid">
-          {found.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
+        <Segments items={found} max={4}>
+          {(own) => <div className="potion-grid">{own.map((p) => <ProductCard key={p.id} product={p} />)}</div>}
+        </Segments>
         <p className="potion-more"><Link to="/shop">See all perfumes</Link></p>
       </div>
     </section>

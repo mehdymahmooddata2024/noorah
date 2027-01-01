@@ -12,13 +12,13 @@ const REASONS = { add: ['restock', 'return'], remove: ['damaged', 'gift', 'sold 
 
 router.get('/', asyncHandler(async (req, res) => {
   const [rows] = await pool.query(
-    `SELECT ps.id, ps.ml, ps.price, ps.stock, p.id AS product_id, p.name, p.is_active, p.image_url, c.name AS category_name,
+    `SELECT ps.id, ps.ml, ps.price, ps.stock, p.id AS product_id, p.name, p.is_active, p.image_url, c.name AS category_name, c.is_spray,
        (SELECT COALESCE(SUM(i.quantity), 0) FROM order_items i JOIN orders o ON o.id = i.order_id
         WHERE i.product_id = p.id AND i.size_ml = ps.ml AND o.status <> 'cancelled' AND o.created_at >= NOW() - INTERVAL 30 DAY)
        + (SELECT COALESCE(SUM(-l.change_by), 0) FROM stock_log l
         WHERE l.size_id = ps.id AND l.reason = 'sold outside' AND l.created_at >= NOW() - INTERVAL 30 DAY) AS sold_30
      FROM product_sizes ps JOIN products p ON p.id = ps.product_id JOIN categories c ON c.id = p.category_id
-     ORDER BY c.sort_order, p.name, ps.ml`
+     ORDER BY c.is_spray DESC, c.sort_order, p.name, ps.ml`
   );
   res.json(rows.map((r) => ({ ...r, sold_30: Number(r.sold_30) })));
 }));
@@ -46,7 +46,7 @@ router.get('/report', asyncHandler(async (req, res) => {
 
   const [sums] = await pool.query(
     `SELECT l.size_id, l.reason, MAX(l.product_name) AS log_name, MAX(l.size_ml) AS log_ml,
-       MAX(p.name) AS name, MAX(c.name) AS category_name, MAX(ps.price) AS price,
+       MAX(p.name) AS name, MAX(c.name) AS category_name, MAX(c.is_spray) AS is_spray, MAX(ps.price) AS price,
        SUM(IF(UNIX_TIMESTAMP(l.created_at) < ?, l.change_by, 0)) AS before_by,
        SUM(IF(UNIX_TIMESTAMP(l.created_at) >= ?, l.change_by, 0)) AS during_by,
        SUM(UNIX_TIMESTAMP(l.created_at) >= ?) AS moves
@@ -61,7 +61,7 @@ router.get('/report', asyncHandler(async (req, res) => {
   for (const s of sums) {
     if (!rows.has(s.size_id)) {
       rows.set(s.size_id, {
-        size_id: s.size_id, name: s.name || s.log_name, ml: s.log_ml, category_name: s.category_name || 'Deleted product', price: Number(s.price || 0),
+        size_id: s.size_id, name: s.name || s.log_name, ml: s.log_ml, category_name: s.category_name || 'Deleted product', is_spray: s.is_spray ?? (s.log_ml >= 30 ? 1 : 0), price: Number(s.price || 0),
         opening: 0, stock_in: 0, came_back: 0, sold: 0, issued: 0, corrected: 0, closing: 0, moves: 0
       });
     }
@@ -85,7 +85,7 @@ router.get('/report', asyncHandler(async (req, res) => {
   res.json({
     rows: [...rows.values()]
       .filter((r) => r.opening || r.closing || r.moves)
-      .sort((a, b) => a.category_name.localeCompare(b.category_name) || a.name.localeCompare(b.name) || a.ml - b.ml),
+      .sort((a, b) => b.is_spray - a.is_spray || a.category_name.localeCompare(b.category_name) || a.name.localeCompare(b.name) || a.ml - b.ml),
     reasons, moves: moves.slice(0, MOVES_SHOWN), more_moves: moves.length > MOVES_SHOWN, uncounted: uncounted.n
   });
 }));

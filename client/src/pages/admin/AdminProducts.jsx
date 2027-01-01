@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
+import Segments, { SEGMENTS } from '../../components/Segments';
 import { money, photoOf } from '../../format';
 import { shrinkPhoto } from '../../photo';
 import api from '../../api';
@@ -140,7 +141,11 @@ export default function AdminProducts() {
             <div className="field">
               <label>Category</label>
               <select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })}>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {SEGMENTS.map((g) => (
+                  <optgroup key={g.id} label={g.title}>
+                    {categories.filter(g.test).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </div>
           </div>
@@ -186,8 +191,10 @@ export default function AdminProducts() {
         <input type="search" placeholder="Search products" aria-label="Search products" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
+      <Segments items={shown}>
+        {(own) => (
       <div className="product-list">
-        {shown.map((p) => (
+        {own.map((p) => (
           <article key={p.id} className={`card product-row ${p.is_active ? '' : 'is-hidden'}`}>
             <img src={photoOf(p)} alt="" />
             <div className="product-row-main">
@@ -220,6 +227,8 @@ export default function AdminProducts() {
           </article>
         ))}
       </div>
+        )}
+      </Segments>
       {products.length > 0 && shown.length === 0 && <p>No product matches your search.</p>}
     </AdminLayout>
   );
