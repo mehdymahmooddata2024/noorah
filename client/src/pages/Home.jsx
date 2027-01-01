@@ -3,15 +3,18 @@ import { Link } from 'react-router-dom';
 import api from '../api';
 import ProductCard from '../components/ProductCard';
 import NewPerfumes from '../components/NewPerfumes';
+import PotionFinder from '../components/PotionFinder';
 
 export default function Home() {
-  const [featured, setFeatured] = useState([]);
+  const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    api.get('/products').then((res) => setFeatured(res.data.filter((p) => p.is_featured).slice(0, 4)));
+    api.get('/products').then((res) => setProducts(res.data));
     api.get('/categories').then((res) => setCategories(res.data));
   }, []);
+
+  const featured = products.filter((p) => p.is_featured).slice(0, 4);
 
   return (
     <div>
@@ -20,6 +23,7 @@ export default function Home() {
         <div className="hero-overlay">
           <span className="eyebrow">Noorah</span>
           <h1>Perfume of Light</h1>
+          <p className="slogan">Mystic Potion</p>
           <p className="tagline">Oud, perfume oils and Eau de Parfum sprays.</p>
           <p className="lede">
             A collection of signature ouds, Arabian classics and bold modern blends — hand-selected
@@ -42,6 +46,8 @@ export default function Home() {
       <div className="page container" style={{ paddingBottom: 0 }}>
         <NewPerfumes />
       </div>
+
+      <PotionFinder products={products} />
 
       <section className="page container">
         <div className="section-head">

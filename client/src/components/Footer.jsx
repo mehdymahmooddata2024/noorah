@@ -9,6 +9,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <h4>Noorah — Perfume of Light</h4>
+            <p className="slogan">Mystic Potion</p>
             <p>
               Hand-selected perfume and oud oils, bottled by the millilitre. Rooted in Arabian
               perfumery tradition, made for everyday wear.

@@ -664,3 +664,33 @@ table.admin-table tr:last-child td { border-bottom: 0; }
   .admin-sidebar nav { flex-wrap: wrap; overflow: visible; gap: 6px; }
   .admin-sidebar nav a { padding: 8px 12px; background: rgba(255, 255, 255, 0.07); }
 }
+
+/* Slogan */
+.slogan { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: 0.04em; line-height: 1.2; }
+.hero h1 { margin-bottom: 0.15em; }
+.hero .slogan { color: var(--accent); font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 22px; }
+.hero-overlay .tagline { color: #fff; font-size: 1.1rem; margin-bottom: 14px; }
+.footer .slogan { color: var(--accent); font-size: 1.35rem; margin: -6px 0 12px; }
+
+/* Find Your Potion */
+.potion { background: linear-gradient(160deg, #2a5292, var(--navy)); padding: 64px 0 56px; margin-top: 72px; }
+.potion .section-head { margin-bottom: 28px; }
+.potion .eyebrow { color: var(--accent); }
+.potion h2 { color: #fff; }
+.potion .section-head p { color: #e3ebf7; }
+.potion .category-tabs { margin-bottom: 20px; }
+.potion .category-tabs button { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+.potion .category-tabs button:hover { background: rgba(255, 255, 255, 0.12); }
+.potion .category-tabs button.active { background: var(--accent); border-color: var(--accent); color: var(--navy); font-weight: 600; }
+.potion .category-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.potion-line { text-align: center; color: var(--accent); margin: 0 0 28px; }
+.potion-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.potion-more { text-align: center; margin: 32px 0 0; }
+.potion-more a { color: #fff; text-decoration: underline; }
+@media (max-width: 1000px) { .potion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .potion-grid { gap: 14px; }
+  .potion .bottle-photo { height: 170px; }
+  .potion .product-card .body { padding: 14px 14px 16px; }
+  .potion .product-card h3 { font-size: 1.25rem; }
+}
