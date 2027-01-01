@@ -1021,5 +1021,5 @@ button.payment-option { text-align: left; }
 @media (max-width: 360px) { .buy-price small { display: none; } .buy-price strong { font-size: 1.05rem; } .mobile-bar a { font-size: 0.66rem; } }
 @media print { .mobile-bar, .added { display: none; } }
 /* A line through the note while the music is off */
-.music-btn { position: relative; }
+.music-btn { position: relative; inset: auto; }
 .music-btn:not(.is-playing)::after { content: ''; position: absolute; width: 24px; height: 2px; border-radius: 2px; background: #fff; transform: rotate(-45deg); }
