@@ -61,7 +61,7 @@ router.get('/report', asyncHandler(async (req, res) => {
   for (const s of sums) {
     if (!rows.has(s.size_id)) {
       rows.set(s.size_id, {
-        size_id: s.size_id, name: s.name || s.log_name, ml: s.log_ml, category_name: s.category_name || 'Deleted product', is_spray: s.is_spray ?? (s.log_ml >= 30 ? 1 : 0), price: Number(s.price || 0),
+        size_id: s.size_id, name: s.name || s.log_name, ml: s.log_ml, category_name: s.category_name || 'Deleted product', is_spray: s.is_spray ?? (s.log_ml >= 15 ? 1 : 0), price: Number(s.price || 0),
         opening: 0, stock_in: 0, came_back: 0, sold: 0, issued: 0, corrected: 0, closing: 0, moves: 0
       });
     }

@@ -46,7 +46,7 @@ export default function Shop() {
       <div className="section-head">
         <span className="eyebrow">Shop</span>
         <h2>The Noorah Collection</h2>
-        <p>Attar comes in 3ml, 6ml and 12ml, sprays in 30ml, 50ml and 100ml.</p>
+        <p>Attar comes in 3ml, 6ml and 12ml, sprays in 15ml, 30ml, 50ml and 100ml.</p>
       </div>
 
       <div className="shop-tools">

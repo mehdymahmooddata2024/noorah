@@ -14,7 +14,7 @@ const SPRAYS = [
 ];
 
 const spraySizes = (perMl) =>
-  [30, 50, 100].map((ml) => ({ ml, label: `${ml}ml · Spray`, price: Math.round(perMl * ml), is_default: ml === 30 }));
+  [15, 30, 50, 100].map((ml) => ({ ml, label: `${ml}ml · Spray`, price: Math.round(perMl * ml), is_default: ml === 30 }));
 
 // Adds the four sprays once. The marker row keeps them from coming back if they are deleted later.
 async function addFirstSprays() {
@@ -51,6 +51,30 @@ async function addFirstSprays() {
   }
 }
 
+// 2 January 2027: sprays also come in 15ml, at the same price per ml. Added to the sprays already
+// in the shop, once; a 15ml that is there already keeps its own price.
+async function addSpray15ml() {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [first] = await conn.query("INSERT IGNORE INTO settings (name, value) VALUES ('spray_15ml_added', 'yes')");
+    if (first.affectedRows === 1) {
+      await conn.query(
+        `INSERT INTO product_sizes (product_id, ml, label, price, is_default)
+         SELECT p.id, 15, '15ml · Spray', ROUND(p.price_per_ml * 15), 0
+         FROM products p JOIN categories c ON c.id = p.category_id
+         WHERE c.is_spray = 1 AND NOT EXISTS (SELECT 1 FROM product_sizes s WHERE s.product_id = p.id AND s.ml = 15)`
+      );
+    }
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
 // 2 January 2027: the Aqua Mist photo was removed by mistake in the admin panel.
 // Puts it back and on the homepage, once; later changes in the admin panel stay as they are.
 async function restoreAquaMist() {
@@ -61,4 +85,4 @@ async function restoreAquaMist() {
   );
 }
 
-module.exports = { spraySizes, addFirstSprays, restoreAquaMist };
+module.exports = { spraySizes, addFirstSprays, addSpray15ml, restoreAquaMist };

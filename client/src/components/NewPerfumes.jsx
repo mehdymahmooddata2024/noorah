@@ -20,7 +20,7 @@ export default function NewPerfumes() {
       <div className="section-head">
         <span className="eyebrow">New Arrivals</span>
         <h2>New Perfume Sprays</h2>
-        <p>Our own original scents as Eau de Parfum sprays, in 30ml, 50ml and 100ml.</p>
+        <p>Our own original scents as Eau de Parfum sprays, in 15ml, 30ml, 50ml and 100ml.</p>
       </div>
       <div className="grid">
         {perfumes.map((p) => {

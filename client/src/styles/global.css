@@ -1075,3 +1075,8 @@ button.payment-option { text-align: left; }
   .collection { display: grid; grid-template-columns: 104px 1fr; align-items: center; }
   .collection img { height: 100%; min-height: 104px; }
 }
+
+/* Three sizes for attar, four for sprays */
+.size-prices { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+@media (max-width: 600px) { .size-options { grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); } .size-option { padding: 12px 4px; } }
+@media (max-width: 360px) { .navbar .brand { font-size: 1.15rem; gap: 6px; letter-spacing: 0.04em; } .navbar .brand img { width: 32px; height: 32px; } .navbar-inner { padding: 8px 12px; } .cart-pill { padding: 8px 12px; } }

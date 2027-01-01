@@ -1,5 +1,5 @@
 const pool = require('./db');
-const { addFirstSprays, restoreAquaMist } = require('./sprays');
+const { addFirstSprays, addSpray15ml, restoreAquaMist } = require('./sprays');
 const { addSiteReels } = require('./reels');
 const { createTables: createVisitTables } = require('./visits');
 
@@ -60,6 +60,7 @@ async function migrate() {
   await addSiteReels();
   await addFirstSprays();
   await pool.query("UPDATE categories SET is_spray = 1 WHERE slug = 'perfume-sprays'");
+  await addSpray15ml();
   await restoreAquaMist();
 }
 
