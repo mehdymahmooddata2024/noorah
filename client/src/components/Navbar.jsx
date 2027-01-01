@@ -26,7 +26,7 @@ export default function Navbar() {
 
         <div className="nav-right">
           <NavLink to="/cart" className="cart-pill">
-            Cart{totalCount > 0 && <span className="count">{totalCount}</span>}
+            Cart{totalCount > 0 && <span className="count" key={totalCount}>{totalCount}</span>}
           </NavLink>
           <button className="nav-toggle" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
             ☰

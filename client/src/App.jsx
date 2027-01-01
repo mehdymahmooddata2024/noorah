@@ -19,6 +19,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminProducts from './pages/admin/AdminProducts';
 import Music from './components/Music';
+import Effects from './components/Effects';
 import Reels from './pages/Reels';
 import Articles from './pages/Articles';
 import Article from './pages/Article';
@@ -45,6 +46,7 @@ export default function App() {
   return (
     <>
     <Music />
+    <Effects />
     <Routes>
       <Route path="/" element={<StoreLayout><Home /></StoreLayout>} />
       <Route path="/shop" element={<StoreLayout><Shop /></StoreLayout>} />

@@ -24,6 +24,8 @@ export default function Home() {
     <div>
       <section className="hero">
         <video className="hero-media" src="/video/hero.mp4" autoPlay muted loop playsInline poster="/images/cover.png" />
+        <div className="hero-mist" aria-hidden="true"><i /><i /><i /></div>
+        <div className="hero-sparks" aria-hidden="true">{[...Array(14).keys()].map((n) => <i key={n} style={{ '--n': n }} />)}</div>
         <div className="hero-overlay">
           <span className="eyebrow">Noorah</span>
           <h1>Perfume of Light</h1>
