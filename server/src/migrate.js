@@ -33,6 +33,14 @@ async function migrate() {
     note VARCHAR(200) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )`);
+  const [dated] = await pool.query(
+    "SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'stock_log' AND index_name = 'idx_log_size'"
+  );
+  if (dated.length === 0) {
+    await pool.query('CREATE INDEX idx_log_size ON stock_log (size_id, reason, created_at)').catch((err) => {
+      if (err.code !== 'ER_DUP_KEYNAME') throw err; // another app process added it first
+    });
+  }
   await addFirstSprays();
 }
 

@@ -1,6 +1,6 @@
 const express = require('express');
 const { spraySizes } = require('../sprays');
-const { publicSizes } = require('../stock');
+const { publicSizes, writeLog } = require('../stock');
 const fs = require('fs/promises');
 const path = require('path');
 const pool = require('../db');
@@ -208,7 +208,24 @@ router.delete('/:id/image', requireAdmin, asyncHandler(async (req, res) => {
 // Admin: delete product
 router.delete('/:id', requireAdmin, asyncHandler(async (req, res) => {
   const [rows] = await pool.query('SELECT image_url FROM products WHERE id = ?', [req.params.id]);
-  await pool.query('DELETE FROM products WHERE id = ?', [req.params.id]);
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    // Its bottles leave the stock too, so the stock report still adds up
+    const [sizes] = await conn.query(
+      `SELECT ps.*, p.name AS product_name FROM product_sizes ps JOIN products p ON p.id = ps.product_id
+       WHERE p.id = ? AND ps.stock > 0 ORDER BY ps.id FOR UPDATE`,
+      [req.params.id]
+    );
+    for (const size of sizes) await writeLog(conn, size, -size.stock, null, 'deleted');
+    await conn.query('DELETE FROM products WHERE id = ?', [req.params.id]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
   await removeImage(rows[0]?.image_url);
   res.json({ ok: true });
 }));

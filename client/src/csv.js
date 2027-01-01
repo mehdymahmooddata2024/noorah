@@ -1,7 +1,7 @@
-// Cells that start like a formula get a leading ' so Excel shows them as text.
+// Text cells that start like a formula get a leading ' so Excel shows them as text.
 function cell(value) {
   let v = String(value ?? '');
-  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
+  if (typeof value !== 'number' && /^[=+\-@\t\r]/.test(v)) v = `'${v}`;
   return `"${v.replace(/"/g, '""')}"`;
 }
 
