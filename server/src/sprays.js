@@ -14,7 +14,7 @@ const SPRAYS = [
 ];
 
 const spraySizes = (perMl) =>
-  [15, 30, 50, 100].map((ml) => ({ ml, label: `${ml}ml · Spray`, price: Math.round(perMl * ml), is_default: ml === 30 }));
+  [15, 30, 50, 100].map((ml) => ({ ml, label: `${ml}ml · Spray`, price: Math.round(perMl * ml), is_default: ml === 15 }));
 
 // Adds the four sprays once. The marker row keeps them from coming back if they are deleted later.
 async function addFirstSprays() {
@@ -75,6 +75,32 @@ async function addSpray15ml() {
   }
 }
 
+// 2 January 2027: 15ml is the size picked first on every spray. Changes the sprays already in the
+// shop, once; a spray without a 15ml keeps the size it has.
+async function makeSpray15mlDefault() {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [first] = await conn.query("INSERT IGNORE INTO settings (name, value) VALUES ('spray_15ml_default', 'yes')");
+    if (first.affectedRows === 1) {
+      await conn.query(
+        `UPDATE product_sizes s
+         JOIN products p ON p.id = s.product_id
+         JOIN categories c ON c.id = p.category_id
+         JOIN product_sizes small ON small.product_id = p.id AND small.ml = 15
+         SET s.is_default = (s.ml = 15)
+         WHERE c.is_spray = 1`
+      );
+    }
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
 // 2 January 2027: the Aqua Mist photo was removed by mistake in the admin panel.
 // Puts it back and on the homepage, once; later changes in the admin panel stay as they are.
 async function restoreAquaMist() {
@@ -85,4 +111,4 @@ async function restoreAquaMist() {
   );
 }
 
-module.exports = { spraySizes, addFirstSprays, addSpray15ml, restoreAquaMist };
+module.exports = { spraySizes, addFirstSprays, addSpray15ml, makeSpray15mlDefault, restoreAquaMist };
